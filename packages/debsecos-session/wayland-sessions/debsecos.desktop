@@ -1,0 +1,4 @@
+[Desktop Entry]
+Name=DebSecOS
+Exec=Hyprland --config /usr/share/debsecos/hypr/hyprland.conf
+Type=Application

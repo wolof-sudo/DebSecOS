@@ -1,0 +1,4 @@
+bin/debsecos-inspect /usr/bin/
+bin/debsecos-netscan /usr/bin/
+thunar/uca.xml /etc/xdg/Thunar/
+bin/debsecos-panel /usr/bin/

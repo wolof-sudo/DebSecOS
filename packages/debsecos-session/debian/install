@@ -1,0 +1,3 @@
+hypr/hyprland.conf /usr/share/debsecos/hypr/
+bin/debsecos-eco /usr/bin/
+wayland-sessions/debsecos.desktop /usr/share/wayland-sessions/

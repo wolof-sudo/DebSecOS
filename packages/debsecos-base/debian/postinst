@@ -1,0 +1,11 @@
+#!/bin/sh
+set -e
+if [ "$1" = configure ]; then
+    # tmpfs /tmp (Trixie default is already tmp.mount; make sure it is enabled)
+    systemctl enable tmp.mount >/dev/null 2>&1 || true
+    # apply presets once on first install so services listed there stay off
+    if [ -z "$2" ]; then
+        systemctl preset-all --preset-mode=disable-only >/dev/null 2>&1 || true
+    fi
+fi
+#DEBHELPER#

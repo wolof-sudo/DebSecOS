@@ -1,0 +1,3 @@
+bin/debsecos-mirror /usr/bin/
+applications/debsecos-mirror.desktop /usr/share/applications/
+mirror/debsecos_mirror.py /usr/share/debsecos/mirror/

@@ -1,0 +1,43 @@
+#!/bin/sh
+# debsecos-vault create|open|close|list <name>
+# Vaults live in ~/.local/share/debsecos/vaults/<name> (encrypted) and open at ~/Vaults/<name>.
+# The password is read from stdin (the shell UI pipes it in) or asked on the terminal.
+set -eu
+store="${XDG_DATA_HOME:-$HOME/.local/share}/debsecos/vaults"
+mnt="$HOME/Vaults"
+cmd="${1:-list}"; name="${2:-}"
+
+need_name() {
+    case "$name" in
+        ""|*/*|.*) echo "debsecos-vault: invalid vault name" >&2; exit 2 ;;
+    esac
+}
+
+case "$cmd" in
+    create)
+        need_name
+        [ -e "$store/$name" ] && { echo "debsecos-vault: '$name' exists" >&2; exit 1; }
+        mkdir -p "$store/$name" "$mnt/$name"
+        chmod 700 "$store" "$store/$name"
+        gocryptfs -init -q "$store/$name"
+        ;;
+    open)
+        need_name
+        mkdir -p "$mnt/$name"
+        gocryptfs -q -idle 30m "$store/$name" "$mnt/$name"
+        ;;
+    close)
+        need_name
+        fusermount3 -u "$mnt/$name"
+        rmdir "$mnt/$name" 2>/dev/null || true
+        ;;
+    list)
+        [ -d "$store" ] || exit 0
+        for d in "$store"/*/; do
+            [ -d "$d" ] || continue
+            n=$(basename "$d")
+            if mountpoint -q "$mnt/$n" 2>/dev/null; then echo "$n open"; else echo "$n locked"; fi
+        done
+        ;;
+    *) echo "usage: debsecos-vault create|open|close|list <name>" >&2; exit 2 ;;
+esac

@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=Phone
+Comment=Show your phone's screen
+Exec=debsecos-mirror
+Icon=debsecos-phone
+Categories=Utility;

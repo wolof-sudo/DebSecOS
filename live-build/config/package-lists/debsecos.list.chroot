@@ -1,0 +1,6 @@
+# Everything else comes through the debsecos-desktop metapackage (config/packages.chroot)
+calamares
+calamares-settings-debian
+cryptsetup
+linux-image-amd64
+firmware-linux-free

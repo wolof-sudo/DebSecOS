@@ -1,0 +1,58 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: shellcheck
+        run: shellcheck scripts/*.sh live-build/auto/config packages/*/bin/* packages/debsecos-base/debian/postinst
+      - name: Python checks
+        run: |
+          pip install pyflakes
+          python3 -m pyflakes desktop/mirror theme/generator
+          python3 theme/generator/generate.py theme/tokens/tokens.json /tmp/theme
+          python3 -I desktop/mirror/tests/test_protocol.py
+
+  packages:
+    runs-on: ubuntu-latest
+    container: debian:trixie
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build dependencies
+        run: |
+          apt-get update
+          apt-get install -y --no-install-recommends debhelper dpkg-dev python3 qt6-shader-baker qt6-l10n-tools
+      - name: Build packages
+        run: ./scripts/build-packages.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: debs
+          path: out/debs/*.deb
+
+  android:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: android-mirror
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - name: Build debug APK
+        run: ./gradlew --no-daemon assembleDebug lintDebug
+      - uses: actions/upload-artifact@v4
+        with:
+          name: debsecos-mirror-apk
+          path: android-mirror/app/build/outputs/apk/debug/*.apk

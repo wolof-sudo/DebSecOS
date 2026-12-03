@@ -1,0 +1,39 @@
+# Design rules
+
+Binding for the shell, every module, the theme and the Android Mirror app. Values live in `theme/tokens/tokens.json`; the numbers below are the current placeholders until the token sheet from the design run is final.
+
+**Copy nothing.** No elements, icons, wallpapers, window buttons, dock or menu-bar layouts from macOS, Windows, LunariaOS or NotchPixel. No Apple fonts, no third-party product names ("Dynamic Island", "Liquid Glass", "Finder", "PC Deck"). No hanging notch, no icon row as navigation, no wavy progress bar.
+
+## Base (1–10)
+
+1. **Type:** Inter for UI, JetBrains Mono for code/terminal. Max 3 sizes per surface (12/14/20 px). Tabular figures in bar and stats.
+2. **Grid:** all spacing in steps of 8 px.
+3. **Corners:** 14 px for windows, popups and cards; fully rounded (capsule) for bar items and buttons.
+4. **Color:** one dark and one light palette, neutral, exactly ONE accent color.
+5. **Material:** the glass material (see rule 22) only on bar, launcher, popups and the capsule. Working windows stay opaque.
+6. **Restraint:** no borders where spacing works; no shadow overkill. *(Changed by rule 20: the former "no icons where text is clearer" now applies only to content, not to buttons.)*
+7. **Icons:** one consistent line-icon family (Phosphor/Lucide style), own stroke width, accent color for the active state.
+8. **Windows:** no classic title-bar buttons; actions via context menu / gestures.
+9. **Motion:** one easing curve for everything, 150–250 ms, elements grow out of their trigger.
+10. **Eco mode:** same UI without blur, glass, shadows, animation – must still look premium.
+
+## Activity Capsule (11–16)
+
+11. Floats with a gap to the top edge; closed it is a compact pill: status signal left, one word or number right.
+12. Opening: the same surface first grows wider, then taller. No new window.
+13. Module switching by text chips (short module names) or swipe – no icon row.
+14. Nested radii: outer 24 px, tiles 16 px, buttons capsule.
+15. Content may tint the capsule (album color) only as an accent: edge light or progress bar, never full fill.
+16. Exactly one primary action per module, in the accent color.
+
+## Language (17–19)
+
+17. All UI text is English by default.
+18. Translatable layout: no text in images or icons; labels, chips, buttons and capsule tolerate ~30 % longer words (German stress test); locale-aware date/time/number placeholders; mirrorable for RTL.
+19. Control center has a "Language" row with a hint that more languages come as language packs.
+
+## Minimal (20–22)
+
+20. **No labels under or next to buttons.** A button is an icon. Its name appears as a tooltip after 500 ms hover / long press and is always set as the accessible name (screen readers). Text stays only where it *is* the content: titles, values, file names, messages, settings rows.
+21. **Debloat:** one app per job, nothing preinstalled that is not used daily; no welcome tours, no tip popups, no badges unless something needs action. Every screen must pass the test "can I remove one more element?".
+22. **Liquid glass, sparingly:** the glass material is a refraction lens (ported from liquidGL) on at most 3 surfaces visible at once: bar, capsule and one open popup (launcher *or* control center). Never on windows, lists, cards or buttons inside a surface. Refraction subtle (edge bevel only, centre clear), frost low, no animated specular by default. Off in Eco mode and on battery < 20 %.

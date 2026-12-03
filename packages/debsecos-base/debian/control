@@ -1,0 +1,14 @@
+Source: debsecos-base
+Section: misc
+Priority: optional
+Maintainer: DebSecOS Maintainers <maintainers@debsecos.invalid>
+Build-Depends: debhelper-compat (= 13)
+Standards-Version: 4.7.0
+Rules-Requires-Root: no
+
+Package: debsecos-base
+Architecture: all
+Depends: ${misc:Depends}, zram-tools, apparmor, nftables
+Description: DebSecOS base system tuning
+ APT sources and pinning (Parrot echo pinned to 100), zram swap,
+ journald limits, hardened sysctl and services disabled by default.

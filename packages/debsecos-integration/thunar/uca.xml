@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- DebSecOS actions for Thunar. Icon-first; the name is shown only in the context menu. -->
+<actions>
+<action>
+	<icon>debsecos-inspect</icon>
+	<name>Inspect</name>
+	<unique-id>debsecos-inspect</unique-id>
+	<command>debsecos-panel inspect %f</command>
+	<description>What is this file really?</description>
+	<patterns>*</patterns>
+	<other-files/><text-files/><image-files/><audio-files/><video-files/>
+</action>
+<action>
+	<icon>debsecos-clean</icon>
+	<name>Remove metadata</name>
+	<unique-id>debsecos-mat2</unique-id>
+	<command>mat2 --inplace %F</command>
+	<description>Remove hidden personal data</description>
+	<patterns>*.jpg;*.jpeg;*.png;*.pdf;*.docx;*.odt;*.mp3;*.mp4</patterns>
+	<image-files/><other-files/><audio-files/><video-files/>
+</action>
+<action>
+	<icon>debsecos-lock</icon>
+	<name>Lock in vault</name>
+	<unique-id>debsecos-vault</unique-id>
+	<command>debsecos-panel vault-move %F</command>
+	<description>Move into an encrypted vault</description>
+	<patterns>*</patterns>
+	<directories/><other-files/><text-files/><image-files/>
+</action>
+</actions>

@@ -1,0 +1,7 @@
+# Parrot "echo" – tools only. Disabled until the keyring package name is confirmed (docs/decisions.md).
+Types: deb
+URIs: https://deb.parrot.sh/parrot
+Suites: echo
+Components: main contrib non-free non-free-firmware
+Signed-By: /usr/share/keyrings/parrot-archive-keyring.gpg
+Enabled: no

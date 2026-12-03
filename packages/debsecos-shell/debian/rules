@@ -1,0 +1,18 @@
+#!/usr/bin/make -f
+# shell/ and theme/ are copied into the source tree by scripts/build-packages.sh
+QSB ?= $(firstword $(wildcard /usr/lib/qt6/bin/qsb /usr/bin/qsb))
+%:
+	dh $@
+
+override_dh_auto_build:
+	python3 theme/generator/generate.py theme/tokens/tokens.json build/theme
+	cp build/theme/dark/Theme.qml shell/components/Theme.qml
+	$(QSB) --glsl "100es,120,150" --hlsl 50 --msl 12 -o shell/shaders/liquidglass.frag.qsb shell/shaders/liquidglass.frag
+
+override_dh_auto_install:
+	mkdir -p debian/debsecos-shell/usr/share/debsecos
+	cp -r shell debian/debsecos-shell/usr/share/debsecos/shell
+	rm -f debian/debsecos-shell/usr/share/debsecos/shell/shaders/liquidglass.frag
+
+override_dh_auto_clean:
+	rm -rf build shell/components/Theme.qml shell/shaders/liquidglass.frag.qsb

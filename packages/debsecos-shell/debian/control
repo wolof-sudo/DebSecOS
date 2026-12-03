@@ -1,0 +1,13 @@
+Source: debsecos-shell
+Section: misc
+Priority: optional
+Maintainer: DebSecOS Maintainers <maintainers@debsecos.invalid>
+Build-Depends: debhelper-compat (= 13), python3, qt6-shader-baker
+Standards-Version: 4.7.0
+Rules-Requires-Root: no
+
+Package: debsecos-shell
+Architecture: all
+Depends: ${misc:Depends}, quickshell, debsecos-theme, qml6-module-qtquick-controls
+Description: DebSecOS desktop shell
+ Quickshell configuration: bar, Activity Capsule, launcher, control center.

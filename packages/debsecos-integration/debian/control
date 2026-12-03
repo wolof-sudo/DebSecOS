@@ -1,0 +1,15 @@
+Source: debsecos-integration
+Section: misc
+Priority: optional
+Maintainer: DebSecOS Maintainers <maintainers@debsecos.invalid>
+Build-Depends: debhelper-compat (= 13)
+Standards-Version: 4.7.0
+Rules-Requires-Root: no
+
+Package: debsecos-integration
+Architecture: all
+Depends: ${misc:Depends}, thunar, foot, iproute2, libimage-exiftool-perl, mat2, file, nmap, arp-scan, age
+Description: Security tools inside everyday tasks
+ File manager actions and helpers that surface the preinstalled security
+ tools where everyday tasks happen (Inspect file, Remove metadata, Devices
+ on this network).

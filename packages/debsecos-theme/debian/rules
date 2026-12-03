@@ -1,0 +1,15 @@
+#!/usr/bin/make -f
+# theme/ is copied into the source tree by scripts/build-packages.sh
+%:
+	dh $@
+
+override_dh_auto_build:
+	python3 theme/generator/generate.py theme/tokens/tokens.json build/theme
+
+override_dh_auto_install:
+	mkdir -p debian/debsecos-theme/usr/share/debsecos/theme
+	cp -r build/theme/dark build/theme/light debian/debsecos-theme/usr/share/debsecos/theme/
+	ln -sfn dark debian/debsecos-theme/usr/share/debsecos/theme/current
+
+override_dh_auto_clean:
+	rm -rf build

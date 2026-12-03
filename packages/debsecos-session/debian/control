@@ -1,0 +1,13 @@
+Source: debsecos-session
+Section: misc
+Priority: optional
+Maintainer: DebSecOS Maintainers <maintainers@debsecos.invalid>
+Build-Depends: debhelper-compat (= 13)
+Standards-Version: 4.7.0
+Rules-Requires-Root: no
+
+Package: debsecos-session
+Architecture: all
+Depends: ${misc:Depends}, hyprland, xdg-desktop-portal-hyprland, foot, greetd
+Description: DebSecOS Hyprland session
+ Hyprland configuration and the debsecos-eco switch.

@@ -1,0 +1,17 @@
+# Nothing runs that you did not ask for (principle 2).
+disable ssh.service
+disable cups.service
+disable cups-browsed.service
+disable avahi-daemon.service
+disable avahi-daemon.socket
+disable bluetooth.service
+disable ModemManager.service
+disable postgresql.service
+disable apache2.service
+disable nginx.service
+disable tor.service
+disable clamav-daemon.service
+disable clamav-freshclam.service
+disable redis-server.service
+disable smbd.service
+disable nmbd.service

@@ -1,0 +1,74 @@
+// Activity Capsule (rules 11–16): a floating pill that first grows wider, then taller.
+import QtQuick
+import Quickshell
+import Quickshell.Wayland
+import "../components"
+
+PanelWindow {
+    id: win
+    property Item wallpaper
+    property bool open: false
+    property string status: ""          // one word or number (rule 11), set by modules
+    property color signal: Theme.accent
+
+    anchors { top: true }
+    margins.top: Theme.space * 6 + Theme.capsuleTopGap
+    exclusionMode: ExclusionMode.Ignore
+    WlrLayershell.layer: WlrLayer.Overlay
+    WlrLayershell.namespace: "debsecos-capsule"
+    color: "transparent"
+    implicitWidth: Theme.capsuleWidthOpen
+    implicitHeight: Theme.capsuleHeightOpen
+    visible: status !== "" || open
+    mask: Region { item: pill }
+
+    Item {
+        id: pill
+        anchors.horizontalCenter: parent.horizontalCenter
+        width: win.open ? Theme.capsuleWidthOpen : Theme.capsuleWidthClosed
+        height: Theme.capsuleHeight
+        states: State {
+            name: "open"; when: win.open
+            PropertyChanges { pill.height: Theme.capsuleHeightOpen }
+        }
+        // wider first, then taller (rule 12)
+        transitions: [
+            Transition {
+                to: "open"; enabled: !Settings.eco
+                SequentialAnimation {
+                    NumberAnimation { target: pill; property: "width"; duration: Theme.duration * 0.6; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.easing }
+                    NumberAnimation { target: pill; property: "height"; duration: Theme.duration; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.easing }
+                }
+            },
+            Transition {
+                from: "open"; enabled: !Settings.eco
+                SequentialAnimation {
+                    NumberAnimation { target: pill; property: "height"; duration: Theme.duration * 0.8; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.easing }
+                    NumberAnimation { target: pill; property: "width"; duration: Theme.duration * 0.6; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.easing }
+                }
+            }
+        ]
+
+        LiquidGlass {
+            anchors.fill: parent
+            radius: win.open ? Theme.radiusCapsuleOuter : height / 2
+            wallpaper: win.wallpaper
+        }
+
+        Row {
+            visible: !win.open
+            anchors.centerIn: parent
+            spacing: Theme.space
+            Rectangle { width: Theme.space; height: Theme.space; radius: 4; color: win.signal; anchors.verticalCenter: parent.verticalCenter }
+            Text {
+                text: win.status
+                color: Theme.text
+                font.family: Theme.fontUi
+                font.pixelSize: Theme.sizeBody
+                font.features: { "tnum": 1 }
+            }
+        }
+
+        MouseArea { anchors.fill: parent; enabled: !win.open; onClicked: win.open = true }
+    }
+}

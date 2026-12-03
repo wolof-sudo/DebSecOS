@@ -1,0 +1,42 @@
+// DebSecOS shell – entry point (Quickshell).
+// Theme.qml is generated into components/ at package build time (theme/generator).
+import QtQuick
+import Quickshell
+import Quickshell.Wayland
+import "components"
+import "modules"
+
+ShellRoot {
+    Variants {
+        model: Quickshell.screens
+
+        Scope {
+            id: perScreen
+            required property var modelData
+
+            // The shell draws the wallpaper itself, so the glass shader can refract it.
+            PanelWindow {
+                id: background
+                screen: perScreen.modelData
+                WlrLayershell.layer: WlrLayer.Background
+                WlrLayershell.namespace: "debsecos-wallpaper"
+                exclusionMode: ExclusionMode.Ignore
+                anchors { top: true; bottom: true; left: true; right: true }
+                color: Theme.bg
+                Image {
+                    id: wallpaper
+                    anchors.fill: parent
+                    source: "file:///usr/share/debsecos/wallpapers/default.png"
+                    fillMode: Image.PreserveAspectCrop
+                    asynchronous: true
+                    cache: false
+                }
+            }
+
+            Bar { screen: perScreen.modelData; wallpaper: wallpaper }
+            Capsule { screen: perScreen.modelData; wallpaper: wallpaper }
+        }
+    }
+
+    Launcher { id: launcher }
+}

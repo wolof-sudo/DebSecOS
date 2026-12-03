@@ -1,0 +1,11 @@
+#!/bin/sh
+# debsecos-panel ACTION ARGS – shows the result of an integration action.
+# Phase 4 replaces this with a Quickshell panel in the OS style; until then it opens a terminal.
+set -eu
+action="${1:?}"; shift
+# shellcheck disable=SC2016 # $1 expands in the inner shell on purpose
+case "$action" in
+    inspect)    exec foot --title "Inspect" sh -c 'debsecos-inspect "$1"; printf "\nPress Enter to close"; read _' sh "$1" ;;
+    vault-move) exec foot --title "Vault" sh -c 'debsecos-vault list; printf "\nVault UI arrives in Phase 4. Press Enter"; read _' ;;
+    *) echo "unknown action: $action" >&2; exit 2 ;;
+esac

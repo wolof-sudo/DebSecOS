@@ -1,0 +1,13 @@
+Source: debsecos-l10n-de
+Section: misc
+Priority: optional
+Maintainer: DebSecOS Maintainers <maintainers@debsecos.invalid>
+Build-Depends: debhelper-compat (= 13), qt6-l10n-tools
+Standards-Version: 4.7.0
+Rules-Requires-Root: no
+
+Package: debsecos-l10n-de
+Architecture: all
+Depends: ${misc:Depends}, debsecos-shell
+Description: German language pack for DebSecOS
+ Translations of the shell and DebSecOS tools.

@@ -1,0 +1,13 @@
+Source: debsecos-desktop
+Section: misc
+Priority: optional
+Maintainer: DebSecOS Maintainers <maintainers@debsecos.invalid>
+Build-Depends: debhelper-compat (= 13)
+Standards-Version: 4.7.0
+Rules-Requires-Root: no
+
+Package: debsecos-desktop
+Architecture: all
+Depends: ${misc:Depends}, debsecos-base, debsecos-session, debsecos-theme, debsecos-shell, debsecos-integration, debsecos-vault, debsecos-mirror, debsecos-tools, pipewire, wireplumber, network-manager
+Description: DebSecOS complete desktop (metapackage)
+ Everything the DebSecOS ISO installs.

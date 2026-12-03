@@ -1,0 +1,9 @@
+#!/bin/sh
+# debsecos-netscan – "Devices on this network". Ping scan of the current local subnet only.
+# Prints: IP<TAB>MAC<TAB>vendor/name. The UI asks for confirmation before calling this.
+set -eu
+dev=$(ip -o route get 1.1.1.1 2>/dev/null | sed -n 's/.* dev \([^ ]*\).*/\1/p')
+[ -n "$dev" ] || { echo "No network connection." >&2; exit 1; }
+cidr=$(ip -o -4 addr show dev "$dev" | awk '{print $4}' | head -1)
+case "$cidr" in */2[4-9]|*/3[0-2]) ;; *) echo "Network $cidr is larger than /24 – not scanning automatically." >&2; exit 3 ;; esac
+nmap -sn -oG - "$cidr" 2>/dev/null | awk '/Up$/{print $2"\t"$3}' | tr -d '()'

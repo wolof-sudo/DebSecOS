@@ -1,0 +1,15 @@
+#!/usr/bin/make -f
+# i18n/ is copied into the source tree by scripts/build-packages.sh
+%:
+	dh $@
+
+override_dh_auto_build:
+	mkdir -p build
+	if [ -f i18n/shell/de.ts ]; then $(firstword $(wildcard /usr/lib/qt6/bin/lrelease /usr/bin/lrelease6 /usr/bin/lrelease)) i18n/shell/de.ts -qm build/debsecos-shell_de.qm; fi
+
+override_dh_auto_install:
+	mkdir -p debian/debsecos-l10n-de/usr/share/debsecos/i18n
+	cp build/*.qm debian/debsecos-l10n-de/usr/share/debsecos/i18n/ 2>/dev/null || true
+
+override_dh_auto_clean:
+	rm -rf build

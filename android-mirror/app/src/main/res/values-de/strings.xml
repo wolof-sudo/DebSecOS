@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mirror">Bildschirm spiegeln</string>
+    <string name="stop">Stopp</string>
+    <string name="connecting">Verbinde…</string>
+    <string name="mirroring">Wird gespiegelt</string>
+    <string name="channel_name">Bildschirm spiegeln</string>
+    <string name="code_description">Kopplungscode vom Desktop</string>
+    <string name="empty">Öffne „Phone“ auf deinem DebSecOS-Desktop</string>
+    <string name="paired">Gekoppelt</string>
+</resources>

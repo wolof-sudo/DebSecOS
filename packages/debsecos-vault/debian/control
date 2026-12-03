@@ -1,0 +1,13 @@
+Source: debsecos-vault
+Section: misc
+Priority: optional
+Maintainer: DebSecOS Maintainers <maintainers@debsecos.invalid>
+Build-Depends: debhelper-compat (= 13)
+Standards-Version: 4.7.0
+Rules-Requires-Root: no
+
+Package: debsecos-vault
+Architecture: all
+Depends: ${misc:Depends}, gocryptfs, fuse3
+Description: DebSecOS folder vaults
+ Small helper around gocryptfs to create, open and close encrypted folders.

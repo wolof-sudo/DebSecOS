@@ -1,0 +1,80 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent">
+
+    <!-- Backdrop: the one thing the glass refracts -->
+    <View
+        android:id="@+id/wallpaper"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:background="@drawable/wallpaper" />
+
+    <LinearLayout
+        android:id="@+id/card"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_gravity="center"
+        android:layout_margin="24dp"
+        android:background="@drawable/card_flat"
+        android:orientation="vertical"
+        android:padding="16dp">
+
+        <LinearLayout
+            android:id="@+id/desktops"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical" />
+
+        <TextView
+            android:id="@+id/empty"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center"
+            android:padding="16dp"
+            android:text="@string/empty"
+            android:textColor="@color/textMuted"
+            android:textSize="@dimen/text_body" />
+
+        <EditText
+            android:id="@+id/code"
+            android:layout_width="match_parent"
+            android:layout_height="56dp"
+            android:layout_marginTop="16dp"
+            android:autofillHints="oneTimeCode"
+            android:background="@drawable/code_bg"
+            android:contentDescription="@string/code_description"
+            android:fontFeatureSettings="tnum"
+            android:gravity="center"
+            android:hint="@string/code_hint"
+            android:importantForAutofill="no"
+            android:inputType="number"
+            android:letterSpacing="0.4"
+            android:maxLength="6"
+            android:textColor="@color/text"
+            android:textColorHint="@color/line"
+            android:textSize="@dimen/text_title"
+            android:visibility="gone" />
+
+        <TextView
+            android:id="@+id/status"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:gravity="center"
+            android:textColor="@color/textMuted"
+            android:textSize="@dimen/text_small"
+            android:visibility="gone" />
+
+        <ImageButton
+            android:id="@+id/action"
+            android:layout_width="64dp"
+            android:layout_height="64dp"
+            android:layout_gravity="center_horizontal"
+            android:layout_marginTop="24dp"
+            android:background="@drawable/action_bg"
+            android:contentDescription="@string/mirror"
+            android:src="@drawable/ic_mirror"
+            android:tint="@color/onAccent" />
+    </LinearLayout>
+</FrameLayout>

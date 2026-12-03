@@ -1,0 +1,13 @@
+Source: debsecos-theme
+Section: misc
+Priority: optional
+Maintainer: DebSecOS Maintainers <maintainers@debsecos.invalid>
+Build-Depends: debhelper-compat (= 13), python3
+Standards-Version: 4.7.0
+Rules-Requires-Root: no
+
+Package: debsecos-theme
+Architecture: all
+Depends: ${misc:Depends}, fonts-inter, fonts-jetbrains-mono, qt6ct
+Description: DebSecOS theme
+ GTK, Qt, Hyprland, terminal and shell themes generated from design tokens.

@@ -1,0 +1,14 @@
+Source: debsecos-mirror
+Section: misc
+Priority: optional
+Maintainer: DebSecOS Maintainers <maintainers@debsecos.invalid>
+Build-Depends: debhelper-compat (= 13)
+Standards-Version: 4.7.0
+Rules-Requires-Root: no
+
+Package: debsecos-mirror
+Architecture: all
+Depends: ${misc:Depends}, python3, python3-gi, gir1.2-gst-plugins-base-1.0, gstreamer1.0-plugins-good, gstreamer1.0-plugins-bad, gstreamer1.0-libav, python3-zeroconf, openssl
+Description: Phone screen mirroring receiver
+ Receives the screen of an Android phone running the DebSecOS Mirror app
+ over an encrypted, code-paired connection and shows it in a window.

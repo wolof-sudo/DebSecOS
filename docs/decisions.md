@@ -1,0 +1,22 @@
+# Decision log
+
+| # | Decision | Why | Status |
+| --- | --- | --- | --- |
+| D1 | Debian 13 Trixie as base | Stability, long support | decided |
+| D2 | Hyprland from trixie-backports + own Quickshell shell | Only stack that allows the custom look without forking a DE | decided |
+| D3 | Security tools from Parrot echo, pinned 100, `parrot-core` blocked | Get the tools without Parrot's desktop and defaults | decided |
+| D4 | Everyday OS first; tools preinstalled but integrated into everyday tasks, no "hacking" menu | Owner decision 2026-12-03 | decided |
+| D5 | English first, language packs `debsecos-l10n-<lang>` via Weblate/PRs | Owner decision | decided |
+| D6 | Minimal, icon-first UI: no labels under buttons, full debloat | Owner decision 2026-12-03 – see design rules 20–21 | decided |
+| D7 | Android mirroring with own Kotlin sender app + desktop receiver (view only) | Owner wants a dedicated app in the OS design that does nothing else | decided |
+| D8 | Liquid glass material ported from liquidGL (MIT) as one shader, used sparingly | Owner decision; liquidGL is browser JS, so the shader is ported, not embedded | decided |
+| D9 | iPhone: view-only via UxPlay | Apple allows no control from Linux without jailbreak | decided |
+| D10 | License GPL-3.0 for the whole repo | Owner set it when creating the repo | decided |
+
+## Open
+
+- Exact Parrot keyring package and the names of category meta packages in echo.
+- tuigreet package name in Trixie.
+- Does Quickshell load `.qm` translations by itself? (Phase 3 test)
+- Wayland drag-and-drop from a layer-shell surface (capsule "Shelf") – needs a spike.
+- Rule 6/13 vs. rule 20: text chips in the capsule stay (navigation), labels on buttons go. Owner to confirm.

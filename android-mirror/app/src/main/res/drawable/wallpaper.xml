@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Own calm backdrop: dark base with two soft accent glows. Gives the glass something to refract. -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item><color android:color="@color/bg" /></item>
+    <item>
+        <shape><gradient android:type="radial" android:centerX="0.15" android:centerY="0.25"
+            android:gradientRadius="420dp" android:startColor="#405BC8AF" android:endColor="#000E0F12" /></shape>
+    </item>
+    <item>
+        <shape><gradient android:type="radial" android:centerX="0.9" android:centerY="0.8"
+            android:gradientRadius="380dp" android:startColor="#305B7BC8" android:endColor="#000E0F12" /></shape>
+    </item>
+</layer-list>

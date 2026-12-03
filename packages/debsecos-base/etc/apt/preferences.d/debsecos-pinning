@@ -1,0 +1,14 @@
+# Debian always wins. Parrot packages are only installed when Debian has no package of that name.
+Package: *
+Pin: release o=Parrot
+Pin-Priority: 100
+
+# Never pull Parrot's core/desktop defaults.
+Package: parrot-core parrot-desktop* parrot-menu parrot-themes parrot-wallpapers
+Pin: release o=Parrot
+Pin-Priority: -1
+
+# Hyprland stack from backports
+Package: hyprland* quickshell* xdg-desktop-portal-hyprland aquamarine* libhyprland* hyprutils* hyprlang* hyprcursor* hyprgraphics* hyprwayland-scanner
+Pin: release n=trixie-backports
+Pin-Priority: 500
