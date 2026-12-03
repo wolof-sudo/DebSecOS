@@ -12,6 +12,7 @@
 | D8 | Liquid glass material ported from liquidGL (MIT) as one shader, used sparingly | Owner decision; liquidGL is browser JS, so the shader is ported, not embedded | decided |
 | D9 | iPhone: view-only via UxPlay | Apple allows no control from Linux without jailbreak | decided |
 | D10 | License GPL-3.0 for the whole repo | Owner set it when creating the repo | decided |
+| D11 | Owner's Do's and Don'ts list is binding (docs/requirements.md) | Owner decision 2026-12-03 | decided |
 
 ## Open
 
@@ -19,4 +20,6 @@
 - tuigreet package name in Trixie.
 - Does Quickshell load `.qm` translations by itself? (Phase 3 test)
 - Wayland drag-and-drop from a layer-shell surface (capsule "Shelf") – needs a spike.
+- Accessibility of the Quickshell shell with Orca (Phase 3 test, release blocker).
+- Voice control candidate (Numen?) – evaluate.
 - Rule 6/13 vs. rule 20: text chips in the capsule stay (navigation), labels on buttons go. Owner to confirm.

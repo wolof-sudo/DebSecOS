@@ -11,7 +11,7 @@ A clean, minimal, hardware-friendly desktop operating system for everyday use, b
 - **Security tools that blend in**: pentest and forensics tools from the Parrot "echo" repository are preinstalled, but they appear where everyday tasks happen ("Inspect file", "Devices on this network") instead of a separate hacking menu. No background services until you use one. See [docs/integration.md](docs/integration.md).
 - **English first**, other languages via open, community-maintained language packs.
 
-> Status: **pre-alpha / scaffolding.** Nothing here boots yet. See [docs/roadmap.md](docs/roadmap.md).
+> Status: **pre-alpha / scaffolding.** Nothing here boots yet. See [docs/roadmap.md](docs/roadmap.md) and the binding [Do's and Don'ts](docs/requirements.md).
 
 ## Repository layout
 
