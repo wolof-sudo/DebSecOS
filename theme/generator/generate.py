@@ -15,6 +15,32 @@ def hex_to_rgb(h):
     return tuple(int(h[i:i + 2], 16) for i in (0, 2, 4))
 
 
+def luminance(h):
+    c = [x / 255 for x in hex_to_rgb(h)]
+    c = [x / 12.92 if x <= 0.03928 else ((x + 0.055) / 1.055) ** 2.4 for x in c]
+    return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]
+
+
+def contrast(a, b):
+    hi, lo = sorted((luminance(a), luminance(b)), reverse=True)
+    return (hi + 0.05) / (lo + 0.05)
+
+
+def check_accents(tokens):
+    """Design rule 23: every selectable accent passes WCAG AA (4.5:1) on bg and surface."""
+    bad = []
+    for name, variants in tokens.get("accents", {}).items():
+        if name.startswith("_"):
+            continue
+        for variant, color in variants.items():
+            pal = tokens["color"][variant]
+            ratio = min(contrast(color, pal["bg"]), contrast(color, pal["surface"]))
+            if ratio < 4.5:
+                bad.append(f"{name}/{variant} {color}: {ratio:.2f}")
+    if bad:
+        sys.exit("accent contrast below 4.5:1 -> " + "; ".join(bad))
+
+
 def hypr_rgba(h, alpha="ff"):
     return "rgba(" + h.lstrip("#").lower() + alpha + ")"
 
@@ -117,6 +143,7 @@ def main():
         sys.exit(__doc__)
     tokens = json.loads(Path(sys.argv[1]).read_text())
     out = Path(sys.argv[2])
+    check_accents(tokens)
     for variant, colors in tokens["color"].items():
         for v in colors.values():
             hex_to_rgb(v)  # validates
