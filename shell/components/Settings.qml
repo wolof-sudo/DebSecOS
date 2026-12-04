@@ -18,6 +18,10 @@ Singleton {
     // while one is open, so never more than 3 glass surfaces are visible (rule 22, dock proposal).
     property int openPopups: 0
 
+    // Activity Capsule (rules 11–16): status word/number and open state, set over IPC
+    property string capsuleStatus: ""
+    property bool capsuleOpen: false
+
     // User options – the only two the taskbar has (design 30a, rule 23)
     property alias taskbarEnabled: shellConfig.taskbarEnabled
     property alias autohide: shellConfig.autohide

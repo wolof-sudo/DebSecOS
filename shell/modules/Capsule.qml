@@ -7,8 +7,9 @@ import "../components"
 PanelWindow {
     id: win
     property Item wallpaper
-    property bool open: false
-    property string status: ""          // one word or number (rule 11), set by modules
+    // Shared state in Settings, so helpers can drive it over IPC (shell.qml, target "capsule")
+    readonly property bool open: Settings.capsuleOpen
+    readonly property string status: Settings.capsuleStatus   // one word or number (rule 11)
     property color signal: Theme.accent
 
     anchors { top: true }
@@ -72,6 +73,6 @@ PanelWindow {
             }
         }
 
-        MouseArea { anchors.fill: parent; enabled: !win.open; onClicked: win.open = true }
+        MouseArea { anchors.fill: parent; onClicked: Settings.capsuleOpen = !Settings.capsuleOpen }
     }
 }

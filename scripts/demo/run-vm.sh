@@ -1,0 +1,80 @@
+#!/bin/bash
+# Host side of the demo video (GitHub runner, Ubuntu): boots a Debian 13 cloud image in QEMU/KVM
+# with a virtio GPU (no 3D: Mesa llvmpipe renders), shows its screen in an SDL window on Xvfb,
+# and records that with ffmpeg between the guest's DEMO-START and DEMO-END markers.
+# Usage: run-vm.sh <dir with .debs> <output dir>
+set -euo pipefail
+debs=$(realpath "$1"); out=$(realpath -m "$2")
+here=$(cd "$(dirname "$0")" && pwd); repo=$(cd "$here/../.." && pwd)
+W=${DEMO_WIDTH:-1440}; H=${DEMO_HEIGHT:-900}
+work=$(mktemp -d)
+mkdir -p "$out/guest"
+
+img=$work/disk.qcow2
+curl -fsSL -o "$work/base.qcow2" https://cloud.debian.org/images/cloud/trixie/latest/debian-13-generic-amd64.qcow2
+qemu-img create -q -f qcow2 -F qcow2 -b "$work/base.qcow2" "$img" 20G
+
+# NoCloud seed: cloud-init config plus the packages and scripts
+seed=$work/seed; mkdir -p "$seed/debs"
+cp "$debs"/*.deb "$seed/debs/"
+cp "$here/guest-setup.sh" "$here/demo.sh" "$seed/"
+cp "$repo/live-build/config/archives/debsecos-backports.pref.chroot" "$seed/debsecos-backports.pref"
+echo "instance-id: debsecos-demo" > "$seed/meta-data"
+cat > "$seed/user-data" <<'YAML'
+#cloud-config
+hostname: debsecos
+users:
+  - name: demo
+    uid: 1000
+    groups: [video, render, input, dialout, audio]
+    shell: /bin/bash
+    lock_passwd: true
+runcmd:
+  - [sh, -c, "mkdir -p /mnt/seed && mount -o ro /dev/disk/by-label/cidata /mnt/seed && bash /mnt/seed/guest-setup.sh > /dev/ttyS0 2>&1"]
+YAML
+genisoimage -quiet -o "$work/seed.iso" -V cidata -J -r "$seed"
+
+Xvfb :99 -screen 0 "${W}x${H}x24" -nolisten tcp &
+xvfb=$!
+export DISPLAY=:99
+sleep 2
+
+serial=$out/serial.log
+: > "$serial"
+qemu-system-x86_64 -enable-kvm -cpu host -smp "$(nproc)" -m 8G \
+    -drive file="$img",if=virtio -drive file="$work/seed.iso",media=cdrom \
+    -device virtio-gpu-pci,xres="$W",yres="$H" -display sdl,show-cursor=off \
+    -device virtio-keyboard-pci -device virtio-tablet-pci \
+    -nic user,model=virtio-net-pci \
+    -virtfs local,path="$out/guest",mount_tag=out,security_model=mapped-xattr \
+    -serial file:"$serial" &
+qemu=$!
+
+# Watch the serial log: start/stop recording and time-stamp every step for the captions.
+steps=$out/steps.tsv; : > "$steps"
+rec=""; t0=0
+deadline=$((SECONDS + 45 * 60))
+exec 3< <(tail -n +1 -F "$serial" 2>/dev/null)
+while kill -0 $qemu 2>/dev/null && [ $SECONDS -lt $deadline ]; do
+    IFS= read -r -t 5 line <&3 || continue
+    line=${line//$'\r'/}
+    case "$line" in
+        *DEMO-START*)
+            ffmpeg -loglevel error -y -f x11grab -framerate 25 -video_size "${W}x${H}" -i :99.0+0,0 \
+                -c:v libx264 -preset veryfast -crf 20 -pix_fmt yuv420p "$out/raw.mp4" &
+            rec=$!; t0=$(date +%s.%N); echo ">> recording" ;;
+        *DEMO-STEP*)
+            t=$(echo "$(date +%s.%N) - $t0" | bc)
+            printf '%s\t%s\n' "$t" "${line#*DEMO-STEP }" >> "$steps"; echo ">> $t ${line#*DEMO-STEP }" ;;
+        *DEMO-END*)
+            [ -n "$rec" ] && kill -INT $rec && wait $rec || true; rec=""
+            printf '%s\tEND\n' "$(echo "$(date +%s.%N) - $t0" | bc)" >> "$steps"; echo ">> stopped" ;;
+        *DEMO-FAIL*|*DEMO-SESSION*|*DEMO-POWEROFF*) echo ">> $line" ;;
+    esac
+done
+[ -n "$rec" ] && { kill -INT $rec; wait $rec || true; }
+for _ in $(seq 60); do kill -0 $qemu 2>/dev/null || break; sleep 1; done
+kill $qemu 2>/dev/null || true
+kill $xvfb 2>/dev/null || true
+[ -s "$out/raw.mp4" ] || { echo "no recording (see serial.log and guest/)"; exit 1; }
+"$here/captions.sh" "$out/raw.mp4" "$steps" "$out/debsecos-demo.mp4"
