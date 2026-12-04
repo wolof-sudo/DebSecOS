@@ -26,7 +26,7 @@ Only five heights: **24** inline · **32** compact · **40** standard · **48** 
 - **Tooltip chain** (`TooltipChain`): first tooltip after 500 ms; moving to a neighbour within 300 ms opens it at once. Keyboard focus and errors show immediately.
 - **Waiting** (`DelayedBusy`): nothing for 300 ms, then shown for at least 500 ms. Used by the busy pill ("Preparing …").
 - **Undo instead of asking**: `prompt.toast` IPC shows a 6 s toast with Undo. Remove metadata (`debsecos-scrub`, Thunar action) keeps the originals until the toast ends. Thunar's trash needs no question either (Ctrl+Z / restore). Only irreversible actions ask, with the action named on the button.
-- Not built (owner still to decide, marked ⚠ in the design): a separate exit curve (rule 9 keeps one curve), replacing middle-dot chains with a second line.
+- Owner decided 2026-12-04 (D19): exit curve "Rückzug" for closing and hiding (rule 9: Capsule close, Dock hide, window list, tooltip out, Hyprland windowsOut/layersOut/fadeOut), and no middle-dot chains in UI strings (rule 25, `scripts/ui-strings.py --check` in CI).
 
 ## Linse (liquid glass)
 

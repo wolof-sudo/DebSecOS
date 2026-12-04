@@ -25,6 +25,6 @@ ToolTip {
         horizontalAlignment: Text.AlignHCenter
         verticalAlignment: Text.AlignVCenter
     }
-    enter: Transition { NumberAnimation { property: "opacity"; from: 0; to: 1; duration: Settings.eco || Settings.reduceMotion ? 0 : 100 } }
-    exit: Transition { NumberAnimation { property: "opacity"; from: 1; to: 0; duration: Settings.eco || Settings.reduceMotion ? 0 : 75 } }
+    enter: Transition { NumberAnimation { property: "opacity"; from: 0; to: 1; duration: Settings.eco || Settings.reduceMotion ? 0 : 100; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.easing } }
+    exit: Transition { NumberAnimation { property: "opacity"; from: 1; to: 0; duration: Settings.eco || Settings.reduceMotion ? 0 : 75; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.easingExit } }
 }

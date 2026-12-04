@@ -43,8 +43,9 @@ PanelWindow {
             Transition {
                 from: "open"; enabled: !Settings.eco
                 SequentialAnimation {
-                    NumberAnimation { target: pill; property: "height"; duration: Theme.duration * 0.8; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.easing }
-                    NumberAnimation { target: pill; property: "width"; duration: Theme.duration * 0.6; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.easing }
+                    // closing uses "Rueckzug" (rule 9, D19)
+                    NumberAnimation { target: pill; property: "height"; duration: Theme.durationExit; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.easingExit }
+                    NumberAnimation { target: pill; property: "width"; duration: Theme.durationExitShort; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.easingExit }
                 }
             }
         ]

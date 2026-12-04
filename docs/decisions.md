@@ -20,6 +20,7 @@
 | D16 | Windows programs open like any other app: `.exe/.msi` handler → one Bottles (Flatpak) bottle per program, one confirmation per new file, silent installers where possible, own launcher entries; no system Wine, no binfmt_misc; Steam (Proton) for games (docs/windows-apps.md) | Owner request 2026-12-04, based on research | decided |
 | D17 | Concentric radii everywhere (rule 24), one icon stroke (1.6 px visible), spacing on the 8 px grid | Owner decision 2026-12-04: “all roundings must match, dock bar and icons included” | decided |
 | D18 | One component set ("Bausteine", docs/components.md): five heights 24/32/40/48/56, click area ≥ 40, tooltip chain, delayed spinner, undo toast instead of questions for reversible actions; Linse = real refraction (displacement), 3 px blur only for readability | Owner request 2026-12-04 (canvas v42) | decided |
+| D19 | Two motion curves: "Keim" cubic-bezier(0.16, 1, 0.3, 1) for open/show/move (150/200/250 ms), "Rückzug" cubic-bezier(0.7, 0, 0.84, 0) for close/hide (100–150 ms), from tokens into QML, Hyprland and Android. No middle-dot chains in UI strings, extra info as a second line (rule 25, CI lint) | Owner decision 2026-12-04 (canvas v44) | decided |
 
 ## Open
 

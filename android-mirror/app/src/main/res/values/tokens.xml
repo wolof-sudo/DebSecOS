@@ -29,5 +29,18 @@
     <dimen name="size_standard">40dp</dimen>
     <dimen name="size_large">48dp</dimen>
     <dimen name="size_rich">56dp</dimen>
+    <integer name="motion_durationMs">200</integer>
+    <integer name="motion_durationShortMs">150</integer>
+    <integer name="motion_durationLongMs">250</integer>
+    <integer name="motion_exitMs">150</integer>
+    <integer name="motion_exitShortMs">100</integer>
+    <item name="motion_enter0" format="float" type="dimen">0.16</item>
+    <item name="motion_enter1" format="float" type="dimen">1.0</item>
+    <item name="motion_enter2" format="float" type="dimen">0.3</item>
+    <item name="motion_enter3" format="float" type="dimen">1.0</item>
+    <item name="motion_exit0" format="float" type="dimen">0.7</item>
+    <item name="motion_exit1" format="float" type="dimen">0.0</item>
+    <item name="motion_exit2" format="float" type="dimen">0.84</item>
+    <item name="motion_exit3" format="float" type="dimen">0.0</item>
     <dimen name="hit_min">48dp</dimen>
 </resources>

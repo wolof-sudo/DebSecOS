@@ -93,12 +93,12 @@ PanelWindow {
         opacity: dock.shown || !Settings.autohide ? 1 : 0
         HoverHandler { id: islandHover; onHoveredChanged: hovered ? hideTimer.stop() : hideTimer.restart() }
 
-        Behavior on width { enabled: !Settings.eco; NumberAnimation { duration: Theme.dockShowWidthMs; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.easing } }
+        Behavior on width { enabled: !Settings.eco; NumberAnimation { duration: dock.shown ? Theme.dockShowWidthMs : Theme.durationExitShort; easing.type: Easing.BezierSpline; easing.bezierCurve: dock.shown ? Theme.easing : Theme.easingExit } }
         Behavior on height {
             enabled: !Settings.eco
             SequentialAnimation {
                 PauseAnimation { duration: dock.shown ? Theme.dockShowHeightDelayMs : 0 }
-                NumberAnimation { duration: dock.shown ? Theme.dockShowHeightMs : Theme.dockHideMs; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.easing }
+                NumberAnimation { duration: dock.shown ? Theme.dockShowHeightMs : Theme.dockHideMs; easing.type: Easing.BezierSpline; easing.bezierCurve: dock.shown ? Theme.easing : Theme.easingExit }
             }
         }
 
@@ -123,7 +123,7 @@ PanelWindow {
                 enabled: !Settings.eco
                 SequentialAnimation {
                     PauseAnimation { duration: dock.shown ? Theme.dockShowIconsDelayMs : 0 }
-                    NumberAnimation { duration: dock.shown ? Theme.dockShowIconsMs : Theme.dockHideIconsMs }
+                    NumberAnimation { duration: dock.shown ? Theme.dockShowIconsMs : Theme.dockHideIconsMs; easing.type: Easing.BezierSpline; easing.bezierCurve: dock.shown ? Theme.easing : Theme.easingExit }
                 }
             }
             LayoutMirroring.enabled: Qt.application.layoutDirection === Qt.RightToLeft
@@ -203,7 +203,7 @@ PanelWindow {
             // grows out of the icon: scale .96 → 1 + fade, 200 ms
             scale: windowList.visible ? 1 : 0.96
             transformOrigin: Item.Bottom
-            Behavior on scale { enabled: !Settings.eco; NumberAnimation { duration: Theme.taskbarDurOpen; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.easing } }
+            Behavior on scale { enabled: !Settings.eco; NumberAnimation { duration: windowList.visible ? Theme.taskbarDurOpen : Theme.durationExit; easing.type: Easing.BezierSpline; easing.bezierCurve: windowList.visible ? Theme.easing : Theme.easingExit } }
             ListView {
                 anchors.fill: parent
                 anchors.margins: Theme.space
