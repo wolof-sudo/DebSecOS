@@ -39,6 +39,7 @@ pkill -x quickshell; pkill -f 'quickshell -p'; sleep 1
 quickshell -p "$shelldir" > "$out/quickshell.log" 2>&1 &
 for _ in $(seq 60); do ipc prompt idle && break; sleep 1; done
 hyprctl monitors -j > "$out/monitors.json"
+hyprctl configerrors >> "$out/demo.log" 2>&1
 W=$(jq '.[0].width' "$out/monitors.json"); H=$(jq '.[0].height' "$out/monitors.json")
 [ "$W" -gt 0 ] 2>/dev/null || { W=1440; H=900; }
 cx=$((W / 2)); cy=$((H / 2)); hyprctl dispatch movecursor $cx $cy > /dev/null

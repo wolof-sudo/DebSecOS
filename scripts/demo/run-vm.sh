@@ -61,7 +61,12 @@ while kill -0 $qemu 2>/dev/null && [ $SECONDS -lt $deadline ]; do
     line=${line//$'\r'/}
     case "$line" in
         *DEMO-START*)
-            ffmpeg -loglevel error -y -f x11grab -framerate 25 -video_size "${W}x${H}" -i :99.0+0,0 \
+            # record exactly the QEMU window (its size follows the guest's mode)
+            geo=$(xwininfo -root -tree | grep -i qemu | grep -oE '[0-9]+x[0-9]+\+[0-9]+\+[0-9]+' | head -n 1)
+            echo ">> QEMU window: ${geo:-not found}"
+            size=${geo%%+*}; off=${geo#*+}; off=${off/+/,}
+            [ -n "$geo" ] || { size=${W}x${H}; off=0,0; }
+            ffmpeg -loglevel error -y -f x11grab -framerate 25 -video_size "$size" -i ":99.0+$off" \
                 -c:v libx264 -preset veryfast -crf 20 -pix_fmt yuv420p "$out/raw.mp4" &
             rec=$!; t0=$(date +%s.%N); echo ">> recording" ;;
         *DEMO-STEP*)

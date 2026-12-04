@@ -41,6 +41,7 @@ dpkg -l hyprland quickshell | tail -n 2
 install -d -o demo -g demo /home/demo/.config/hypr
 cat > /home/demo/.config/hypr/user.conf <<'CONF'
 # demo VM only
+monitor = , 1440x900@60, 0x0, 1
 cursor {
     no_hardware_cursors = true
 }
