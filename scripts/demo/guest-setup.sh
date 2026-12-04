@@ -11,7 +11,7 @@ mount -t 9p -o trans=virtio,version=9p2000.L,msize=262144 out "$out"
 chmod 777 "$out"
 mkdir -p "$out/shots" && chmod 777 "$out/shots"
 
-fail() { echo "DEMO-FAIL $*" > /dev/ttyS0; collect; poweroff; exit 1; }
+fail() { echo "DEMO-FAIL $*" > /dev/ttyS1; collect; poweroff; exit 1; }
 collect() {
     journalctl -b --no-pager > "$out/journal.txt" 2>&1 || true
     find /run/user/1000/hypr -name 'hyprland.log' -exec cp {} "$out/" \; 2>/dev/null || true
@@ -76,7 +76,7 @@ user = "_greetd"
 TOML
 systemctl stop getty@tty1 || true
 systemctl mask getty@tty1
-echo "DEMO-SESSION starting" > /dev/ttyS0
+echo "DEMO-SESSION starting" > /dev/ttyS1
 systemctl restart greetd
 
 # wait for the demo (writes $out/DONE), at most 20 minutes
@@ -84,8 +84,8 @@ for _ in $(seq 1200); do
     [ -f "$out/DONE" ] && break
     sleep 1
 done
-[ -f "$out/DONE" ] || echo "DEMO-FAIL timeout, no DONE" > /dev/ttyS0
+[ -f "$out/DONE" ] || echo "DEMO-FAIL timeout, no DONE" > /dev/ttyS1
 sleep 2
 collect
-echo "DEMO-POWEROFF" > /dev/ttyS0
+echo "DEMO-POWEROFF" > /dev/ttyS1
 poweroff

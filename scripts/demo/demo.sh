@@ -8,7 +8,7 @@ out=/srv/out
 shelldir=/usr/share/debsecos/shell
 export YDOTOOL_SOCKET=/tmp/.ydotool_socket
 log() { echo "$(date +%T) $*" >> "$out/demo.log"; }
-mark() { printf '%s\n' "$*" > /dev/ttyS0 2>/dev/null; log "$*"; }
+mark() { printf '%s\n' "$*" > /dev/ttyS1 2>/dev/null; log "$*"; }
 n=0
 step() { n=$((n + 1)); mark "DEMO-STEP $*"; }
 # screenshot + which shell surfaces (layer namespaces) and windows are on screen right now

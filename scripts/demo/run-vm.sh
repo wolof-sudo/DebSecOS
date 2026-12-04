@@ -30,7 +30,7 @@ users:
     shell: /bin/bash
     lock_passwd: true
 runcmd:
-  - [sh, -c, "mkdir -p /mnt/seed && mount -o ro /dev/disk/by-label/cidata /mnt/seed && bash /mnt/seed/guest-setup.sh > /dev/ttyS0 2>&1"]
+  - [sh, -c, "mkdir -p /mnt/seed && mount -o ro /dev/disk/by-label/cidata /mnt/seed && setsid bash /mnt/seed/guest-setup.sh > /dev/ttyS1 2>&1 < /dev/null"]
 YAML
 genisoimage -quiet -o "$work/seed.iso" -V cidata -J -r "$seed"
 
@@ -39,6 +39,7 @@ xvfb=$!
 export DISPLAY=:99
 sleep 2
 
+# ttyS0 = kernel console and login prompt (console.log), ttyS1 = our setup log and markers
 serial=$out/serial.log
 : > "$serial"
 qemu-system-x86_64 -enable-kvm -cpu host -smp "$(nproc)" -m 8G \
@@ -47,7 +48,7 @@ qemu-system-x86_64 -enable-kvm -cpu host -smp "$(nproc)" -m 8G \
     -device virtio-keyboard-pci -device virtio-tablet-pci \
     -nic user,model=virtio-net-pci \
     -virtfs local,path="$out/guest",mount_tag=out,security_model=mapped-xattr \
-    -serial file:"$serial" &
+    -serial file:"$out/console.log" -serial file:"$serial" &
 qemu=$!
 
 # Watch the serial log: start/stop recording and time-stamp every step for the captions.

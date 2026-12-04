@@ -9,6 +9,9 @@ on:
     branches: [claude/project-thread-uqiaz7]
     paths: [scripts/demo/**, shell/**, .github/workflows/demo-video.yml]
 
+permissions:
+  contents: write     # commits the README preview GIF
+
 jobs:
   video:
     runs-on: ubuntu-latest
@@ -29,10 +32,24 @@ jobs:
           sudo apt-get install -y -q --no-install-recommends qemu-system-x86 qemu-system-gui qemu-utils xvfb ffmpeg genisoimage bc fonts-dejavu-core fontconfig
       - name: Boot VM, run the demo, record
         run: scripts/demo/run-vm.sh out/debs video
+      - name: README preview (GIF, sped up) committed to this branch
+        if: success()
+        run: |
+          mkdir -p docs/media
+          ffmpeg -loglevel error -y -i video/debsecos-demo.mp4 \
+            -vf "setpts=PTS/4,fps=8,scale=640:-1:flags=lanczos,split[a][b];[a]palettegen=max_colors=128[p];[b][p]paletteuse=dither=bayer:bayer_scale=4" \
+            docs/media/demo-preview.gif
+          ls -lh docs/media/demo-preview.gif
+          git config user.name "github-actions[bot]"
+          git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
+          git add docs/media/demo-preview.gif
+          git commit -m "README preview from demo-video run ${GITHUB_RUN_ID}"
+          git pull --rebase origin "$GITHUB_REF_NAME"
+          git push origin "HEAD:$GITHUB_REF_NAME"
       - name: Show the end of the VM log
         if: always()
         run: |
-          sed "s/\x1b\[[0-9;]*m//g; s/\r//g" video/serial.log | grep -vE "^\[ *[0-9]+\.[0-9]+\]|^\[  OK  \]|^ +(Stopping|Starting|Unmounting|Mounting)|^$" | tail -n 200 || true
+          sed "s/\r/\n/g" video/serial.log | grep -v "^$" | grep -v "^ *[0-9]*% \[" | tail -n 200 || true
           cat video/guest/demo.log 2>/dev/null || true
           tail -n 80 video/guest/quickshell.log 2>/dev/null || true
           grep -iE "error|warn|fail" video/guest/hyprland.log 2>/dev/null | tail -n 40 || true
@@ -51,6 +68,7 @@ jobs:
           name: debsecos-demo-logs
           path: |
             video/serial.log
+            video/console.log
             video/steps.tsv
             video/guest/
           retention-days: 14
