@@ -49,10 +49,15 @@ PanelWindow {
         id: revealZone
         anchors { left: parent.left; right: parent.right; bottom: parent.bottom }
         height: Theme.dockRevealZone
-        HoverHandler { id: zoneHover; onHoveredChanged: { console.info("dock: reveal zone hovered", hovered); hovered ? dwellTimer.restart() : dwellTimer.stop(); } }
+        // MouseArea instead of HoverHandler: the 2 px zone never reported hover in the demo VM
+        MouseArea {
+            anchors.fill: parent
+            hoverEnabled: true
+            acceptedButtons: Qt.NoButton
+            onContainsMouseChanged: containsMouse ? dwellTimer.restart() : dwellTimer.stop()
+        }
     }
-    Timer { id: dwellTimer; interval: Theme.dockRevealDwellMs; onTriggered: { console.info("dock: reveal"); dock.shown = true; } }
-    onShownChanged: console.info("dock: shown", shown)
+    Timer { id: dwellTimer; interval: Theme.dockRevealDwellMs; onTriggered: dock.shown = true }
     Timer {
         id: hideTimer
         interval: Theme.dockHideDelayMs
@@ -95,7 +100,14 @@ PanelWindow {
         width: dock.shown ? fullWidth : Theme.dockHandleWidth
         height: dock.shown ? Theme.dockHeight : Theme.dockHandleHeight
         opacity: dock.shown || !Settings.autohide ? 1 : 0
-        HoverHandler { id: islandHover; onHoveredChanged: hovered ? hideTimer.stop() : hideTimer.restart() }
+        // resting on the handle line reveals the dock too (same dwell as the edge zone)
+        HoverHandler {
+            id: islandHover
+            onHoveredChanged: {
+                if (hovered) { hideTimer.stop(); if (!dock.shown) dwellTimer.restart(); }
+                else { dwellTimer.stop(); hideTimer.restart(); }
+            }
+        }
 
         Behavior on width { enabled: !Settings.eco; NumberAnimation { duration: dock.shown ? Theme.dockShowWidthMs : Theme.durationExitShort; easing.type: Easing.BezierSpline; easing.bezierCurve: dock.shown ? Theme.easing : Theme.easingExit } }
         Behavior on height {

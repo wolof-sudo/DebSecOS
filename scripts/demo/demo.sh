@@ -50,7 +50,7 @@ dock_y=$((H - 8 - 28))
 pin_x() { echo $((W / 2 - (4 * 40 + other * 40 + (other > 0 ? 24 : 0)) / 2 + 20 + $1 * 40)); }
 other_x() { echo $((W / 2 - (4 * 40 + other * 40 + 24) / 2 + 4 * 40 + 24 + 20 + $1 * 40)); }
 other=0
-reveal() { glide $((W / 2)) $((H - 1)); sleep 1.2; glide $((W / 2)) "$dock_y"; sleep 0.5; }
+reveal() { glide $((W / 2)) $((H - 1)); sleep 0.6; glide $((W / 2 + 4)) $((H - 10)); sleep 0.8; glide $((W / 2)) "$dock_y"; sleep 0.5; }
 
 mark "DEMO-START"
 sleep 1
