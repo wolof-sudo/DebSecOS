@@ -40,4 +40,6 @@ ShellRoot {
     }
 
     Launcher { id: launcher }
+    Prompt { }
+    WindowsApps { }
 }

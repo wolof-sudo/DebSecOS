@@ -1,0 +1,4 @@
+#!/bin/sh
+# Handler for .exe/.msi files (default app for these types).
+[ $# -ge 1 ] || { echo "usage: debsecos-exe-open FILE" >&2; exit 2; }
+exec debsecos-winapps open "$1"

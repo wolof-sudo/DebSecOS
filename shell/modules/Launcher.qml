@@ -54,7 +54,7 @@ PanelWindow {
                 clip: true
                 model: ScriptModel {
                     values: DesktopEntries.applications.values
-                        .filter(a => !a.noDisplay && a.name.toLowerCase().includes(search.text.toLowerCase()))
+                        .filter(a => !a.noDisplay && !Settings.hiddenApps.includes(a.id) && a.name.toLowerCase().includes(search.text.toLowerCase()))
                         .slice(0, 8)
                 }
                 delegate: Item {

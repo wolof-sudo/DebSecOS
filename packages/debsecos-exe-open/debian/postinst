@@ -1,0 +1,14 @@
+#!/bin/sh
+set -e
+if [ "$1" = configure ]; then
+    # Bottles sandbox: no home, no host; Downloads read-only. Its own data folder
+    # (~/.var/app/com.usebottles.bottles) always stays writable. Per-app folder shares and
+    # "no internet" are added per launch by debsecos-winapps (flatpak run --filesystem / --unshare).
+    mkdir -p /var/lib/flatpak/overrides
+    cat > /var/lib/flatpak/overrides/com.usebottles.bottles <<'OVR'
+# managed by debsecos-exe-open
+[Context]
+filesystems=!home;!host;!xdg-documents;!xdg-desktop;!xdg-music;!xdg-pictures;!xdg-videos;xdg-download:ro;
+OVR
+fi
+#DEBHELPER#

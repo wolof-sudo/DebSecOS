@@ -1,0 +1,9 @@
+# DebSecOS defaults for the Hyprland session (XDG_CURRENT_DESKTOP=Hyprland).
+# Users can still pick another app; their ~/.config/mimeapps.list wins.
+[Default Applications]
+application/x-ms-dos-executable=debsecos-exe-open.desktop
+application/x-msdownload=debsecos-exe-open.desktop
+application/x-msi=debsecos-exe-open.desktop
+application/x-ms-installer=debsecos-exe-open.desktop
+application/vnd.microsoft.portable-executable=debsecos-exe-open.desktop
+application/x-dosexec=debsecos-exe-open.desktop

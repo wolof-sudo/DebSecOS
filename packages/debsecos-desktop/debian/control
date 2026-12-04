@@ -8,6 +8,6 @@ Rules-Requires-Root: no
 
 Package: debsecos-desktop
 Architecture: all
-Depends: ${misc:Depends}, debsecos-base, debsecos-session, debsecos-theme, debsecos-shell, debsecos-integration, debsecos-vault, debsecos-mirror, debsecos-tools, debsecos-security, pipewire, wireplumber, network-manager
+Depends: ${misc:Depends}, debsecos-base, debsecos-session, debsecos-theme, debsecos-shell, debsecos-integration, debsecos-vault, debsecos-mirror, debsecos-tools, debsecos-security, debsecos-exe-open, pipewire, wireplumber, network-manager
 Description: DebSecOS complete desktop (metapackage)
  Everything the DebSecOS ISO installs.

@@ -22,6 +22,11 @@ Singleton {
     property alias taskbarEnabled: shellConfig.taskbarEnabled
     property alias autohide: shellConfig.autohide
     property alias pins: shellConfig.pins
+    property alias magnify: shellConfig.magnify
+    property alias hiddenApps: shellConfig.hiddenApps
+    property alias reduceMotion: shellConfig.reduceMotion
+    // Dock magnification (rule 23, D15): user setting, never in Eco or with reduced motion
+    readonly property bool magnifyActive: magnify && !eco && !reduceMotion
 
     function pin(id) {
         if (!shellConfig.pins.includes(id)) shellConfig.pins = shellConfig.pins.concat([id]);
@@ -59,6 +64,10 @@ Singleton {
             property bool autohide: true      // owner: dock hides by default
             // desktop entry ids, in order
             property list<string> pins: ["firefox-esr", "thunar", "foot", "debsecos-mirror"]
+            property bool magnify: false      // owner: hover magnification off by default
+            property bool reduceMotion: false
+            // Launcher hides these (helpers the user should never see, e.g. Bottles behind .exe files)
+            property list<string> hiddenApps: ["com.usebottles.bottles"]
         }
     }
 }

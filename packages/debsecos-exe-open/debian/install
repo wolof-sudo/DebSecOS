@@ -1,0 +1,7 @@
+bin/debsecos-exe-open /usr/bin/
+bin/debsecos-winapps /usr/bin/
+winapps/debsecos_winapps.py /usr/share/debsecos/winapps/
+applications/debsecos-exe-open.desktop /usr/share/applications/
+applications/debsecos-windows-apps.desktop /usr/share/applications/
+xdg/hyprland-mimeapps.list /etc/xdg/
+icons/debsecos-windows-app.svg /usr/share/icons/hicolor/scalable/apps/

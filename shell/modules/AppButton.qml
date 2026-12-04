@@ -35,9 +35,14 @@ AbstractButton {
     TapHandler { acceptedButtons: Qt.RightButton; onTapped: btn.showMenu() }
     TapHandler { acceptedButtons: Qt.MiddleButton; onTapped: btn.taskModel.newWindow(group) }
 
-    // press feedback: scale .94, 150 ms
-    scale: down ? Theme.taskbarPressScale : 1
-    Behavior on scale { enabled: !Settings.eco; NumberAnimation { duration: Theme.taskbarDurPress; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.easing } }
+    // press feedback: scale .94, 150 ms. Optional magnification (D15): only the hovered icon
+    // grows to 125 % from its bottom edge; scale does not touch the layout, so neighbours stay still.
+    transformOrigin: Item.Bottom
+    scale: down ? Theme.taskbarPressScale : (hovered && Settings.magnifyActive ? Theme.dockMagnifyScale : 1)
+    Behavior on scale {
+        enabled: !Settings.eco && !Settings.reduceMotion
+        NumberAnimation { duration: btn.down ? Theme.taskbarDurPress : Theme.dockMagnifyMs; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.easing }
+    }
 
     background: Item {
         Rectangle {

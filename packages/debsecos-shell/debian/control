@@ -8,6 +8,6 @@ Rules-Requires-Root: no
 
 Package: debsecos-shell
 Architecture: all
-Depends: ${misc:Depends}, quickshell, debsecos-theme, qml6-module-qtquick-controls
+Depends: ${misc:Depends}, quickshell, debsecos-theme, qml6-module-qtquick-controls, qml6-module-qtquick-dialogs
 Description: DebSecOS desktop shell
  Quickshell configuration: bar, Activity Capsule, launcher, control center.

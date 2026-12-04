@@ -20,6 +20,7 @@ for dir in "$root"/packages/*/; do
         debsecos-theme) cp -r "$root/theme" "$stage/theme" ;;
         debsecos-shell) cp -r "$root/theme" "$stage/theme"; cp -r "$root/shell" "$stage/shell" ;;
         debsecos-mirror) cp -r "$root/desktop/mirror" "$stage/mirror"; rm -rf "$stage/mirror/tests" ;;
+        debsecos-exe-open) cp -r "$root/desktop/winapps" "$stage/winapps"; rm -rf "$stage/winapps/tests" ;;
         debsecos-l10n-*) cp -r "$root/i18n" "$stage/i18n" ;;
     esac
     echo ">> $name"
