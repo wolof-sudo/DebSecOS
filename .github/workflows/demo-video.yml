@@ -50,6 +50,7 @@ jobs:
         if: always()
         run: |
           sed "s/\r/\n/g" video/serial.log | grep -v "^$" | grep -v "^ *[0-9]*% \[" | tail -n 200 || true
+          echo "== console"; sed "s/\r/\n/g; s/\x1b\[[0-9;?]*[a-zA-Z]//g" video/console.log | grep -v "^$" | tail -n 40 || true
           cat video/guest/demo.log video/guest/env.txt 2>/dev/null || true
           grep -iE "hypr|debsecos|aquamarine|quickshell|uid=1000|session 1 |coredump|segfault" video/guest/journal.txt 2>/dev/null | head -n 80 || true
           echo "== session.log"; grep -v "^\[LOG\]\|^DEBUG" video/guest/session.log 2>/dev/null | tail -n 80 || true
