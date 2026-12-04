@@ -70,7 +70,7 @@ cat > /etc/greetd/config.toml <<'TOML'
 vt = 1
 
 [initial_session]
-command = "debsecos-session"
+command = "sh -c 'debsecos-session > /srv/out/session.log 2>&1'"
 user = "demo"
 
 [default_session]

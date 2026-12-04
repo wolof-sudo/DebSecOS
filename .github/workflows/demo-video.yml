@@ -51,7 +51,9 @@ jobs:
         run: |
           sed "s/\r/\n/g" video/serial.log | grep -v "^$" | grep -v "^ *[0-9]*% \[" | tail -n 200 || true
           cat video/guest/demo.log video/guest/env.txt 2>/dev/null || true
-          grep -iE "greetd|hypr|debsecos|aquamarine|quickshell|pam|seat|drm" video/guest/journal.txt 2>/dev/null | tail -n 100 || true
+          grep -iE "hypr|debsecos|aquamarine|quickshell|uid=1000|session 1 |coredump|segfault" video/guest/journal.txt 2>/dev/null | head -n 80 || true
+          echo "== session.log"; grep -v "^\[LOG\]\|^DEBUG" video/guest/session.log 2>/dev/null | tail -n 80 || true
+          grep -iE "\[ERR|\[CRIT|\[WARN" video/guest/session.log 2>/dev/null | head -n 60 || true
           tail -n 80 video/guest/quickshell.log 2>/dev/null || true
           for f in video/guest/hyprland.log video/guest/*.log; do [ -f "$f" ] && { echo "== $f"; grep -iE "error|warn|fail|crit" "$f" | tail -n 40; }; done || true
       - name: Upload video
