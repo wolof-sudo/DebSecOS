@@ -8,6 +8,7 @@
 // Text buttons on purpose: a decision that runs foreign code keeps words (design proposal
 // "irreversible actions keep text"); rule 20 covers icon buttons in the shell chrome.
 import QtQuick
+import QtQuick.Controls
 import QtQuick.Layouts
 import Quickshell
 import Quickshell.Io

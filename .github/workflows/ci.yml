@@ -30,6 +30,24 @@ jobs:
           pip install pefile
           python3 -I desktop/winapps/tests/test_winapps.py
 
+  # Loads the real shell in Quickshell (from trixie-backports) under a headless sway with
+  # software rendering. Catches QML errors that only show at load time ("Type X unavailable").
+  shell-load:
+    runs-on: ubuntu-latest
+    container: debian:trixie
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Quickshell and a headless compositor
+        run: |
+          echo 'deb http://deb.debian.org/debian trixie-backports main' > /etc/apt/sources.list.d/backports.list
+          cp live-build/config/archives/debsecos-backports.pref.chroot /etc/apt/preferences.d/debsecos-backports
+          apt-get update -q
+          apt-get install -y -q --no-install-recommends quickshell qt6-wayland qml6-module-qtquick-controls \
+            qml6-module-qtquick-dialogs qml6-module-qtquick-layouts qt6-shader-baker python3 sway \
+            libgl1-mesa-dri fonts-dejavu-core >/dev/null
+      - name: Load the shell
+        run: scripts/check-shell-load.sh
+
   packages:
     runs-on: ubuntu-latest
     container: debian:trixie
