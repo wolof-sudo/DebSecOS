@@ -50,9 +50,10 @@ jobs:
         if: always()
         run: |
           sed "s/\r/\n/g" video/serial.log | grep -v "^$" | grep -v "^ *[0-9]*% \[" | tail -n 200 || true
-          cat video/guest/demo.log 2>/dev/null || true
+          cat video/guest/demo.log video/guest/env.txt 2>/dev/null || true
+          grep -iE "greetd|hypr|debsecos|aquamarine|quickshell|pam|seat|drm" video/guest/journal.txt 2>/dev/null | tail -n 100 || true
           tail -n 80 video/guest/quickshell.log 2>/dev/null || true
-          grep -iE "error|warn|fail" video/guest/hyprland.log 2>/dev/null | tail -n 40 || true
+          for f in video/guest/hyprland.log video/guest/*.log; do [ -f "$f" ] && { echo "== $f"; grep -iE "error|warn|fail|crit" "$f" | tail -n 40; }; done || true
       - name: Upload video
         if: always()
         uses: actions/upload-artifact@v4

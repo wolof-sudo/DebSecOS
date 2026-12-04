@@ -14,7 +14,10 @@ mkdir -p "$out/shots" && chmod 777 "$out/shots"
 fail() { echo "DEMO-FAIL $*" > /dev/ttyS1; collect; poweroff; exit 1; }
 collect() {
     journalctl -b --no-pager > "$out/journal.txt" 2>&1 || true
-    find /run/user/1000/hypr -name 'hyprland.log' -exec cp {} "$out/" \; 2>/dev/null || true
+    find /run/user/1000/hypr /tmp/hypr -name '*.log' -exec cp {} "$out/" \; 2>/dev/null || true
+    ls -la /run/user/1000 /dev/dri > "$out/env.txt" 2>&1 || true
+    loginctl list-sessions >> "$out/env.txt" 2>&1 || true
+    pgrep -a -u demo >> "$out/env.txt" 2>&1 || true
     cp /var/log/cloud-init-output.log "$out/" 2>/dev/null || true
     sync
 }
@@ -79,11 +82,16 @@ systemctl mask getty@tty1
 echo "DEMO-SESSION starting" > /dev/ttyS1
 systemctl restart greetd
 
-# wait for the demo (writes $out/DONE), at most 20 minutes
-for _ in $(seq 1200); do
+# wait for the demo (writes $out/DONE): 4 minutes to get going, then at most 15 more
+set +x
+for i in $(seq 1140); do
     [ -f "$out/DONE" ] && break
+    if [ "$i" = 240 ] && ! grep -q DEMO-START "$out/demo.log" 2>/dev/null; then
+        echo "DEMO-FAIL session did not start the demo"; break
+    fi
     sleep 1
 done
+set -x
 [ -f "$out/DONE" ] || echo "DEMO-FAIL timeout, no DONE" > /dev/ttyS1
 sleep 2
 collect
