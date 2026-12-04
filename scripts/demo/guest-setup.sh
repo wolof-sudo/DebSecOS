@@ -35,6 +35,7 @@ apt-get install -y --no-install-recommends $debs \
     libgl1-mesa-dri libegl-mesa0 mesa-vulkan-drivers xwayland dbus-user-session polkitd \
     firefox-esr adwaita-icon-theme hicolor-icon-theme \
     ydotool wtype grim jq || fail "apt install"
+apt-get install -y --no-install-recommends hyprland-guiutils || true   # else Hyprland shows a warning
 dpkg -l hyprland quickshell | tail -n 2
 
 # demo user: the session script and config straight from the packages

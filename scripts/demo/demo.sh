@@ -28,6 +28,8 @@ glide() {
         sleep 0.03
     done
     cx=$tx; cy=$ty
+    # movecursor only warps; a real relative motion makes Hyprland send hover events
+    ydotool mousemove -x 1 -y 0 >/dev/null 2>&1; ydotool mousemove -x -1 -y 0 >/dev/null 2>&1
 }
 click() { ydotool click 0xC0 >> "$out/demo.log" 2>&1; }
 rclick() { ydotool click 0xC1 >> "$out/demo.log" 2>&1; }
@@ -74,7 +76,7 @@ glide $((W / 2)) $((H / 2)); sleep 2.5; shot
 
 step "Launcher (Super+Space): search and start"
 hyprctl dispatch global quickshell:launcher > /dev/null; sleep 1.2; shot
-typeit "foot"; sleep 1.2; shot typed
+typeit "foot"; sleep 1.5; shot typed
 key Return; sleep 3
 
 step "Launcher: file manager"
@@ -118,7 +120,9 @@ glide 60 $((H / 2)); click; sleep 1.5
 
 step "Phone mirroring receiver"
 hyprctl dispatch global quickshell:launcher > /dev/null; sleep 1
-typeit "phone"; sleep 1; key Return; sleep 6; shot
+typeit "phone"; sleep 1.5; key Escape
+debsecos-mirror >> "$out/mirror.log" 2>&1 &
+sleep 6; shot
 
 step "Workspaces"
 hyprctl dispatch workspace 2 > /dev/null; sleep 2; shot

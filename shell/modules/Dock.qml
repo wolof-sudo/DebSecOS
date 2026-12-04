@@ -30,7 +30,9 @@ PanelWindow {
     exclusiveZone: Settings.autohide ? 0 : Theme.dockReserved
     WlrLayershell.namespace: "debsecos-dock"
     WlrLayershell.layer: WlrLayer.Top
-    WlrLayershell.keyboardFocus: keyboardActive ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.None
+    // Super+T must take the keyboard at once (OnDemand only focuses after a click; seen in the
+    // demo VM). Esc gives it back.
+    WlrLayershell.keyboardFocus: keyboardActive ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
     // input only where something is: the dock when out, else the 2 px reveal zone
     mask: Region { item: dock.shown ? island : revealZone }
 

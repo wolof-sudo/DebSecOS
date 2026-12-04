@@ -70,8 +70,9 @@ Singleton {
             property list<string> pins: ["firefox-esr", "thunar", "foot", "debsecos-mirror"]
             property bool magnify: false      // owner: hover magnification off by default
             property bool reduceMotion: false
-            // Launcher hides these (helpers the user should never see, e.g. Bottles behind .exe files)
-            property list<string> hiddenApps: ["com.usebottles.bottles"]
+            // Launcher hides these (helpers the user should never see: Bottles behind .exe files, foot's
+            // client/server entries next to "Foot" – one app per job)
+            property list<string> hiddenApps: ["com.usebottles.bottles", "footclient", "foot-server"]
         }
     }
 }
