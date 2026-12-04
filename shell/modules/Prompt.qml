@@ -8,6 +8,7 @@
 // Text buttons on purpose: a decision that runs foreign code keeps words (design proposal
 // "irreversible actions keep text"); rule 20 covers icon buttons in the shell chrome.
 import QtQuick
+import QtQuick.Controls
 import QtQuick.Layouts
 import Quickshell
 import Quickshell.Io
@@ -146,7 +147,7 @@ Scope {
                 Text {
                     anchors.verticalCenter: parent.verticalCenter
                     text: pill.isToast ? root.toastSpec.text : root.busyText
-                    color: Theme.onTooltip; font.family: Theme.fontUi
+                    color: Theme.textOnTooltip; font.family: Theme.fontUi
                     font.pixelSize: pill.isToast ? Theme.sizeBody : Theme.sizeSmall
                     Accessible.role: Accessible.StatusBar
                     Accessible.name: text
@@ -164,7 +165,7 @@ Scope {
                         id: undoLabel
                         text: qsTr("Undo")
                         font.weight: Font.DemiBold
-                        color: Theme.onTooltip; font.family: Theme.fontUi; font.pixelSize: Theme.sizeBody
+                        color: Theme.textOnTooltip; font.family: Theme.fontUi; font.pixelSize: Theme.sizeBody
                         horizontalAlignment: Text.AlignHCenter; verticalAlignment: Text.AlignVCenter
                     }
                 }

@@ -19,7 +19,7 @@ ToolTip {
     contentItem: Text {
         id: label
         text: tip.text
-        color: Theme.onTooltip
+        color: Theme.textOnTooltip
         font.family: Theme.fontUi
         font.pixelSize: Theme.sizeSmall
         horizontalAlignment: Text.AlignHCenter

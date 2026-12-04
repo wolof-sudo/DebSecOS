@@ -5,6 +5,7 @@ import QtQuick
 import QtQuick.Controls
 import Quickshell
 import Quickshell.Wayland
+import Quickshell.Hyprland
 import "../components"
 
 PanelWindow {
@@ -29,7 +30,9 @@ PanelWindow {
     exclusiveZone: Settings.autohide ? 0 : Theme.dockReserved
     WlrLayershell.namespace: "debsecos-dock"
     WlrLayershell.layer: WlrLayer.Top
-    WlrLayershell.keyboardFocus: keyboardActive ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.None
+    // Super+T must take the keyboard at once (OnDemand only focuses after a click; seen in the
+    // demo VM). Esc gives it back.
+    WlrLayershell.keyboardFocus: keyboardActive ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
     // input only where something is: the dock when out, else the 2 px reveal zone
     mask: Region { item: dock.shown ? island : revealZone }
 
@@ -46,7 +49,16 @@ PanelWindow {
         id: revealZone
         anchors { left: parent.left; right: parent.right; bottom: parent.bottom }
         height: Theme.dockRevealZone
-        HoverHandler { id: zoneHover; onHoveredChanged: hovered ? dwellTimer.restart() : dwellTimer.stop() }
+        // MouseArea instead of HoverHandler: the 2 px zone never reported hover in the demo VM
+        MouseArea {
+            anchors.fill: parent
+            hoverEnabled: true
+            acceptedButtons: Qt.NoButton
+            onContainsMouseChanged: {
+                console.info("dock: edge zone", containsMouse);
+                containsMouse ? dwellTimer.restart() : dwellTimer.stop();
+            }
+        }
     }
     Timer { id: dwellTimer; interval: Theme.dockRevealDwellMs; onTriggered: dock.shown = true }
     Timer {
@@ -91,7 +103,14 @@ PanelWindow {
         width: dock.shown ? fullWidth : Theme.dockHandleWidth
         height: dock.shown ? Theme.dockHeight : Theme.dockHandleHeight
         opacity: dock.shown || !Settings.autohide ? 1 : 0
-        HoverHandler { id: islandHover; onHoveredChanged: hovered ? hideTimer.stop() : hideTimer.restart() }
+        // resting on the handle line reveals the dock too (same dwell as the edge zone)
+        HoverHandler {
+            id: islandHover
+            onHoveredChanged: {
+                if (hovered) { hideTimer.stop(); if (!dock.shown) dwellTimer.restart(); }
+                else { dwellTimer.stop(); hideTimer.restart(); }
+            }
+        }
 
         Behavior on width { enabled: !Settings.eco; NumberAnimation { duration: dock.shown ? Theme.dockShowWidthMs : Theme.durationExitShort; easing.type: Easing.BezierSpline; easing.bezierCurve: dock.shown ? Theme.easing : Theme.easingExit } }
         Behavior on height {

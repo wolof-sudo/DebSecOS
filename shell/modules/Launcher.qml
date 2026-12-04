@@ -13,6 +13,7 @@ PanelWindow {
     anchors { top: true; bottom: true; left: true; right: true }
     color: "transparent"
     WlrLayershell.layer: WlrLayer.Overlay
+    WlrLayershell.namespace: "debsecos-launcher"      // Hyprland blur layerrule matches this
     WlrLayershell.keyboardFocus: visible ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
 
     GlobalShortcut { name: "launcher"; onPressed: launcher.visible = !launcher.visible }

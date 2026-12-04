@@ -25,7 +25,7 @@ AbstractButton {
                 width: 16; height: 16; radius: 8
                 y: 4
                 x: root.checked ? track.width - width - 4 : 4
-                color: root.checked ? Theme.onAccent : Theme.text
+                color: root.checked ? Theme.textOnAccent : Theme.text
                 Behavior on x { enabled: !Settings.eco && !Settings.reduceMotion; NumberAnimation { duration: 150; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.easing } }
             }
         }

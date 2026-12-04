@@ -34,7 +34,7 @@ runcmd:
 YAML
 genisoimage -quiet -o "$work/seed.iso" -V cidata -J -r "$seed"
 
-Xvfb :99 -screen 0 "${W}x${H}x24" -nolisten tcp &
+Xvfb :99 -screen 0 2560x1600x24 -nolisten tcp &
 xvfb=$!
 export DISPLAY=:99
 sleep 2
@@ -44,12 +44,23 @@ serial=$out/serial.log
 : > "$serial"
 qemu-system-x86_64 -enable-kvm -cpu host -smp "$(nproc)" -m 8G \
     -drive file="$img",if=virtio -drive file="$work/seed.iso",media=cdrom \
-    -device virtio-gpu-pci,xres="$W",yres="$H" -display sdl,show-cursor=off \
+    -vga none -device virtio-vga,xres="$W",yres="$H" -display sdl,show-cursor=off \
     -device virtio-keyboard-pci -device virtio-tablet-pci \
     -nic user,model=virtio-net-pci \
     -virtfs local,path="$out/guest",mount_tag=out,security_model=mapped-xattr \
+    -qmp unix:"$work/qmp.sock",server=on,wait=off \
     -serial file:"$out/console.log" -serial file:"$serial" &
 qemu=$!
+
+# Mouse input comes from the host, through QEMU's virtual tablet (QMP input-send-event):
+# for the guest that is a real pointer device, so hover and clicks behave as on hardware.
+qmp() { printf '{"execute":"qmp_capabilities"}\n%s\n' "$1" | socat -t 0.1 - UNIX-CONNECT:"$work/qmp.sock" > /dev/null 2>&1 || true; }
+move() {
+    qmp "{\"execute\":\"input-send-event\",\"arguments\":{\"events\":[{\"type\":\"abs\",\"data\":{\"axis\":\"x\",\"value\":$(( $1 * 32767 / (W - 1) ))}},{\"type\":\"abs\",\"data\":{\"axis\":\"y\",\"value\":$(( $2 * 32767 / (H - 1) ))}}]}}"
+}
+button() {
+    qmp "{\"execute\":\"input-send-event\",\"arguments\":{\"events\":[{\"type\":\"btn\",\"data\":{\"down\":$2,\"button\":\"$1\"}}]}}"
+}
 
 # Watch the serial log: start/stop recording and time-stamp every step for the captions.
 steps=$out/steps.tsv; : > "$steps"
@@ -61,9 +72,16 @@ while kill -0 $qemu 2>/dev/null && [ $SECONDS -lt $deadline ]; do
     line=${line//$'\r'/}
     case "$line" in
         *DEMO-START*)
-            ffmpeg -loglevel error -y -f x11grab -framerate 25 -video_size "${W}x${H}" -i :99.0+0,0 \
+            # record exactly the QEMU window (its size follows the guest's mode)
+            geo=$(xwininfo -root -tree | grep -i qemu | grep -oE '[0-9]+x[0-9]+\+[0-9]+\+[0-9]+' | head -n 1)
+            echo ">> QEMU window: ${geo:-not found}"
+            size=${geo%%+*}; off=${geo#*+}; off=${off/+/,}
+            [ -n "$geo" ] || { size=${W}x${H}; off=0,0; }
+            ffmpeg -loglevel error -y -f x11grab -framerate 25 -video_size "$size" -i ":99.0+$off" \
                 -c:v libx264 -preset veryfast -crf 20 -pix_fmt yuv420p "$out/raw.mp4" &
             rec=$!; t0=$(date +%s.%N); echo ">> recording" ;;
+        *DEMO-MOVE*) read -r mx my <<< "${line##*DEMO-MOVE }"; move "$mx" "$my" ;;
+        *DEMO-CLICK*) b=${line##* }; button "$b" true; sleep 0.05; button "$b" false ;;
         *DEMO-STEP*)
             t=$(echo "$(date +%s.%N) - $t0" | bc)
             printf '%s\t%s\n' "$t" "${line#*DEMO-STEP }" >> "$steps"; echo ">> $t ${line#*DEMO-STEP }" ;;
