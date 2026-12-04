@@ -4,3 +4,5 @@ Launcher 1.0 Launcher.qml
 Dock 1.0 Dock.qml
 AppButton 1.0 AppButton.qml
 TaskbarModel 1.0 TaskbarModel.qml
+Prompt 1.0 Prompt.qml
+WindowsApps 1.0 WindowsApps.qml

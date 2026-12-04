@@ -1,0 +1,3 @@
+#!/bin/sh
+# Windows programs in their own Bottles bottle – see /usr/share/doc/debsecos-exe-open and docs/windows-apps.md
+exec python3 -I /usr/share/debsecos/winapps/debsecos_winapps.py "$@"

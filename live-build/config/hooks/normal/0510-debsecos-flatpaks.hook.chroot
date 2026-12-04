@@ -1,0 +1,10 @@
+#!/bin/sh
+# Preinstall the Flatpak apps behind Windows programs and games (docs/windows-apps.md):
+#  - Bottles: runs .exe/.msi files, hidden from the launcher (debsecos-exe-open drives it)
+#  - Steam: games, with Proton
+# Needs network in the chroot. DEBSECOS_PRELOAD_FLATPAKS=0 skips it; then the first .exe
+# opened installs Bottles on demand (debsecos-winapps), and Steam is installed from Flathub.
+set -eu
+[ "${DEBSECOS_PRELOAD_FLATPAKS:-1}" = 1 ] || exit 0
+flatpak remote-add --if-not-exists --system flathub https://dl.flathub.org/repo/flathub.flatpakrepo
+flatpak install --system --noninteractive flathub com.usebottles.bottles com.valvesoftware.Steam

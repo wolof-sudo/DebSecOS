@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Windows apps
+Comment=Internet, folders and reset for your Windows programs
+Exec=quickshell ipc -p /usr/share/debsecos/shell call winapps open
+Icon=debsecos-windows-app
+Terminal=false
+Categories=Settings;

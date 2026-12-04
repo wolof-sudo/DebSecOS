@@ -1,0 +1,18 @@
+Source: debsecos-exe-open
+Section: misc
+Priority: optional
+Maintainer: DebSecOS Maintainers <maintainers@debsecos.invalid>
+Build-Depends: debhelper-compat (= 13)
+Standards-Version: 4.7.0
+Rules-Requires-Root: no
+
+Package: debsecos-exe-open
+Architecture: all
+Depends: ${misc:Depends}, python3, flatpak, xdg-utils, debsecos-security
+Recommends: python3-pefile, icoutils, zenity
+Conflicts: wine-binfmt
+Description: Open Windows programs like any other app
+ Double-clicking a .exe or .msi asks once, then runs the program in its own
+ Bottles bottle (Flatpak sandbox). Installers run silently where their type
+ allows it; installed programs appear in the launcher and dock with their own
+ name and icon. No system-wide Wine and no binfmt_misc registration.

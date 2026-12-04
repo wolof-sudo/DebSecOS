@@ -1,0 +1,5 @@
+debsecos-exe-open (0.1.0) unstable; urgency=medium
+
+  * Open Windows programs like any other app (Bottles Flatpak, one bottle per app).
+
+ -- DebSecOS Maintainers <maintainers@debsecos.invalid>  Fri, 04 Dec 2026 07:30:00 +0100
