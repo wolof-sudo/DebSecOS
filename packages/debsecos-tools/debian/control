@@ -8,6 +8,10 @@ Rules-Requires-Root: no
 
 Package: debsecos-tools
 Architecture: all
-Depends: ${misc:Depends}, nmap, arp-scan, wireshark, tshark, tcpdump, hashcat, john, hydra, sqlmap, nikto, gobuster, binwalk, foremost, sleuthkit, clamav, yara, mat2, scrcpy, tor, torsocks, wireguard-tools, whois, dnsutils
-Description: DebSecOS preinstalled security tools (metapackage)
- Pulls the security and forensics tools. No services are enabled.
+Depends: ${misc:Depends}, podman, distrobox, uidmap,
+ nmap, arp-scan, tcpdump, wireshark, binwalk, foremost, sleuthkit, clamav, yara,
+ mat2, libimage-exiftool-perl, scrcpy, tor, torsocks, wireguard-tools, whois, dnsutils
+Description: DebSecOS security tools
+ Everyday-safe tools from Debian main are installed on the host (no services
+ enabled). The Parrot tool set runs in a rootless container
+ (debsecos-toolbox), never in the base system.

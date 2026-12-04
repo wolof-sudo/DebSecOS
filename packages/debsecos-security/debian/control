@@ -1,0 +1,19 @@
+Source: debsecos-security
+Section: admin
+Priority: optional
+Maintainer: DebSecOS Maintainers <maintainers@debsecos.invalid>
+Build-Depends: debhelper-compat (= 13)
+Standards-Version: 4.7.0
+Rules-Requires-Root: no
+
+Package: debsecos-security
+Architecture: all
+Depends: ${misc:Depends}, nftables, network-manager, unattended-upgrades, apt-listchanges,
+ apparmor, apparmor-profiles, cryptsetup, systemd-cryptsetup, tpm2-tools, dracut,
+ mokutil, snapper, btrfs-progs, flatpak, xdg-desktop-portal, xdg-desktop-portal-gtk,
+ policykit-1 | polkitd, python3
+Description: DebSecOS security defaults
+ Default-deny firewall with per-network sharing, silent Debian security
+ updates without forced reboots, disk encryption helpers (TPM2 + recovery
+ key), snapshots before every apt run, AppArmor profiles for DebSecOS tools,
+ and the status backend for the security panel.

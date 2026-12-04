@@ -1,0 +1,34 @@
+# AppArmor profile for the phone mirroring receiver.
+# Starts in complain mode; switch to enforce after the Phase 4 test (aa-enforce).
+abi <abi/4.0>,
+include <tunables/global>
+
+profile debsecos-mirror /usr/bin/debsecos-mirror flags=(complain) {
+  include <abstractions/base>
+  include <abstractions/python>
+  include <abstractions/nameservice>
+  include <abstractions/openssl>
+  include <abstractions/wayland>
+  include <abstractions/dri-common>
+  include <abstractions/gstreamer>
+
+  /usr/bin/debsecos-mirror r,
+  /usr/bin/dash ix,
+  /usr/bin/python3* ix,
+  /usr/bin/openssl ix,
+  /usr/share/debsecos/mirror/** r,
+
+  owner @{HOME}/.local/share/debsecos/mirror/ rw,
+  owner @{HOME}/.local/share/debsecos/mirror/** rw,
+  owner @{run}/user/*/debsecos/ rw,
+  owner @{run}/user/*/debsecos/** rw,
+
+  network inet stream,
+  network inet6 stream,
+  network inet dgram,     # mDNS
+  network inet6 dgram,
+
+  deny @{HOME}/Vaults/** rwx,
+  deny @{HOME}/.ssh/** rwx,
+  deny @{HOME}/.gnupg/** rwx,
+}

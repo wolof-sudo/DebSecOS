@@ -15,7 +15,7 @@
 │ hardened sysctl, services off by default                    │
 ├────────────────────────────────────────────────────────────┤
 │ Debian 13 "Trixie" (main, contrib, non-free-firmware)       │
-│ + trixie-backports + Parrot "echo" (pin 100, tools only)    │
+│ + trixie-backports · Parrot tools: rootless container only  │
 └────────────────────────────────────────────────────────────┘
 ```
 
@@ -30,7 +30,8 @@
 | `debsecos-integration` | real | File-manager actions, `.desktop` entries and helper scripts that surface security tools inside everyday tasks |
 | `debsecos-mirror` | real | Desktop receiver for phone mirroring |
 | `debsecos-vault` | real | Vault helper around gocryptfs |
-| `debsecos-tools` | meta | Preinstalled tool set from Parrot echo (no services enabled) |
+| `debsecos-tools` | real | Debian-main tools on the host + `debsecos-toolbox` (Parrot tools in a rootless container) |
+| `debsecos-security` | real | Firewall, silent security updates, snapshots, disk/TPM helper, app permission check, AppArmor profiles, security status |
 | `debsecos-desktop` | meta | Everything above – what the ISO installs |
 | `debsecos-l10n-<lang>` | data | Language packs (`.qm` + `.mo`) |
 

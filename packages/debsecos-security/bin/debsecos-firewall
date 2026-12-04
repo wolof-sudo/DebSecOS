@@ -1,0 +1,54 @@
+#!/bin/sh
+# debsecos-firewall status|share|unshare|apply
+#   share/unshare   – allow phone mirroring/discovery from the CURRENT network (remembered per connection)
+#   apply [IFACE]   – re-apply the shared subnets (called by the NetworkManager dispatcher)
+set -eu
+conf=/etc/debsecos/shared-networks      # one NetworkManager connection UUID per line
+
+need_root() { [ "$(id -u)" = 0 ] || exec pkexec "$0" "$@"; }
+
+current_uuid() {
+    nmcli -g UUID,DEVICE connection show --active | awk -F: '$2 != "" && $2 != "lo" {print $1; exit}'
+}
+
+apply() {
+    nft flush set inet debsecos shared4 2>/dev/null || return 0
+    nft flush set inet debsecos shared6 2>/dev/null || true
+    [ -f "$conf" ] || return 0
+    nmcli -g UUID,DEVICE connection show --active | while IFS=: read -r uuid dev; do
+        [ -n "$dev" ] || continue
+        grep -qx "$uuid" "$conf" || continue
+        for net in $(ip -o -4 addr show dev "$dev" | awk '{print $4}'); do
+            nft add element inet debsecos shared4 "{ $net }"
+        done
+        for net in $(ip -o -6 addr show dev "$dev" scope global | awk '{print $4}'); do
+            nft add element inet debsecos shared6 "{ $net }"
+        done
+    done
+}
+
+case "${1:-status}" in
+    status)
+        active=$(nft list table inet debsecos >/dev/null 2>&1 && echo on || echo off)
+        uuid=$(current_uuid || true)
+        shared=no
+        [ -n "$uuid" ] && [ -f "$conf" ] && grep -qx "$uuid" "$conf" && shared=yes
+        printf '{"firewall":"%s","current_network_shared":"%s"}\n' "$active" "$shared"
+        ;;
+    share)
+        need_root "$@"
+        uuid=$(current_uuid) || { echo "no active network" >&2; exit 1; }
+        mkdir -p /etc/debsecos
+        touch "$conf"
+        grep -qx "$uuid" "$conf" || echo "$uuid" >> "$conf"
+        apply
+        ;;
+    unshare)
+        need_root "$@"
+        uuid=$(current_uuid) || exit 0
+        [ -f "$conf" ] && sed -i "/^$uuid\$/d" "$conf"
+        apply
+        ;;
+    apply) need_root "$@"; apply ;;
+    *) echo "usage: debsecos-firewall status|share|unshare|apply" >&2; exit 2 ;;
+esac

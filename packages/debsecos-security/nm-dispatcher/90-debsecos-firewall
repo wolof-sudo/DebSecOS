@@ -1,0 +1,5 @@
+#!/bin/sh
+# Re-apply per-network sharing whenever a connection comes up or goes down.
+case "$2" in
+    up|down|dhcp4-change|dhcp6-change) /usr/bin/debsecos-firewall apply || true ;;
+esac

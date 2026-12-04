@@ -4,7 +4,7 @@
 | --- | --- | --- | --- |
 | D1 | Debian 13 Trixie as base | Stability, long support | decided |
 | D2 | Hyprland from trixie-backports + own Quickshell shell | Only stack that allows the custom look without forking a DE | decided |
-| D3 | Security tools from Parrot echo, pinned 100, `parrot-core` blocked | Get the tools without Parrot's desktop and defaults | decided |
+| D3 | ~~Security tools from Parrot echo, pinned 100~~ → replaced by D13 | – | superseded |
 | D4 | Everyday OS first; tools preinstalled but integrated into everyday tasks, no "hacking" menu | Owner decision 2026-12-03 | decided |
 | D5 | English first, language packs `debsecos-l10n-<lang>` via Weblate/PRs | Owner decision | decided |
 | D6 | Minimal, icon-first UI: no labels under buttons, full debloat | Owner decision 2026-12-03 – see design rules 20–21 | decided |
@@ -14,10 +14,11 @@
 | D10 | License GPL-3.0 for the whole repo | Owner set it when creating the repo | decided |
 | D11 | Owner's Do's and Don'ts list is binding (docs/requirements.md) | Owner decision 2026-12-03 | decided |
 | D12 | Taskbar is a dock at the bottom centre (owner rejected the top-bar island 30a because it clashes with the capsule). Own ring state signal, no magnification by default | Owner decision 2026-12-04 | decided |
+| D13 | Security v1 per owner's research (docs/security.md): mandatory LUKS2 + TPM2/recovery key, Secure Boot, silent security updates, Btrfs+snapper, Flatpak, portals + screenshare indicator, Parrot tools in a rootless container, nftables default deny, security panel | Owner decision 2026-12-04 | decided |
 
 ## Open
 
-- Exact Parrot keyring package and the names of category meta packages in echo.
+- Pin the Parrot tools image digest; package grub-btrfs (not in Debian).
 - tuigreet package name in Trixie.
 - Does Quickshell load `.qm` translations by itself? (Phase 3 test)
 - Wayland drag-and-drop from a layer-shell surface (capsule "Shelf") – needs a spike.

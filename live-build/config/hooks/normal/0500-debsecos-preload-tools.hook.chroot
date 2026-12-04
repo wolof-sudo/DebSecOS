@@ -1,0 +1,9 @@
+#!/bin/sh
+# Preload the Parrot tools image into the read-only image store (see etc/containers/storage.conf).
+# Adds several GB to the ISO. Set DEBSECOS_PRELOAD_TOOLS=0 on the build host to skip;
+# the image is then pulled on first use.
+set -eu
+[ "${DEBSECOS_PRELOAD_TOOLS:-1}" = 1 ] || exit 0
+image="${DEBSECOS_TOOLS_IMAGE:-docker.io/parrotsec/security:latest}"
+mkdir -p /usr/lib/debsecos/images
+podman --root /usr/lib/debsecos/images pull "$image"

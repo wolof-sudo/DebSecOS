@@ -1,0 +1,47 @@
+#!/bin/sh
+# debsecos-diskguard status | setup [--pin]
+# First-boot helper behind the "Protect this disk" step:
+#   1. creates a recovery key and shows it (the UI makes the user confirm it),
+#   2. binds unlocking to the TPM2 (PCR 7 = Secure Boot state), optionally with a PIN,
+#   3. keeps the passphrase as a fallback, switches crypttab to tpm2-device=auto, rebuilds the initramfs.
+# Needs root (pkexec). The existing passphrase is read from $PASSWORD or asked by systemd-cryptenroll.
+set -eu
+
+luks_dev() {
+    # the LUKS device below /
+    for dev in $(lsblk -s -n -p -o NAME,TYPE "$(findmnt -n -o SOURCE / | sed 's/\[.*//')" | awk '$2=="part"||$2=="disk"{print $1}'); do
+        cryptsetup isLuks "$dev" 2>/dev/null && { echo "$dev"; return 0; }
+    done
+    return 1
+}
+
+case "${1:-status}" in
+    status)
+        dev=$(luks_dev) || { echo '{"luks":false}'; exit 0; }
+        dump=$(cryptsetup luksDump "$dev" 2>/dev/null || true)
+        tpm=$(echo "$dump" | grep -q 'systemd-tpm2' && echo true || echo false)
+        rec=$(echo "$dump" | grep -q 'systemd-recovery' && echo true || echo false)
+        hastpm=$([ -e /dev/tpmrm0 ] && echo true || echo false)
+        printf '{"luks":true,"device":"%s","tpm_enrolled":%s,"recovery_key":%s,"tpm_present":%s}\n' "$dev" "$tpm" "$rec" "$hastpm"
+        ;;
+    setup)
+        [ "$(id -u)" = 0 ] || exec pkexec "$0" "$@"
+        dev=$(luks_dev) || { echo "root is not on LUKS – nothing to protect" >&2; exit 1; }
+        pin=no; [ "${2:-}" = --pin ] && pin=yes
+        # 1. recovery key (printed once; the shell shows it and asks for confirmation)
+        if ! cryptsetup luksDump "$dev" | grep -q systemd-recovery; then
+            systemd-cryptenroll "$dev" --recovery-key
+        fi
+        # 2. TPM2, PCR 7 only: survives kernel updates, breaks if Secure Boot keys change
+        if [ -e /dev/tpmrm0 ]; then
+            systemd-cryptenroll "$dev" --wipe-slot=tpm2 --tpm2-device=auto --tpm2-pcrs=7 --tpm2-with-pin="$pin"
+            # 3. crypttab: try TPM first, fall back to passphrase/recovery key
+            uuid=$(cryptsetup luksUUID "$dev")
+            sed -i -E "/UUID=$uuid/ { /tpm2-device=/! s/([[:space:]])(luks[^[:space:]]*)\$/\1\2,tpm2-device=auto/ }" /etc/crypttab
+            dracut --force --regenerate-all
+        else
+            echo "no TPM2 found – passphrase stays the only way to unlock" >&2
+        fi
+        ;;
+    *) echo "usage: debsecos-diskguard status | setup [--pin]" >&2; exit 2 ;;
+esac

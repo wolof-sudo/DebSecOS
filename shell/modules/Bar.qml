@@ -42,6 +42,17 @@ PanelWindow {
 
         Item { Layout.fillWidth: true }
 
+        // Screen sharing is always visible while it happens (security research, item 6)
+        IconButton {
+            iconName: "screenshare"; label: qsTr("Your screen is being shared")
+            visible: SecurityState.screenShared
+            background: Rectangle { radius: height / 2; color: Theme.danger }
+        }
+        // Quiet hint after a security update; never a forced restart
+        IconButton {
+            iconName: "restart"; label: qsTr("Restart to finish updates")
+            visible: SecurityState.rebootRequired
+        }
         IconButton { iconName: "wifi"; label: qsTr("Network") }
         IconButton { iconName: "volume"; label: qsTr("Sound") }
         IconButton { iconName: "battery"; label: qsTr("Battery") }

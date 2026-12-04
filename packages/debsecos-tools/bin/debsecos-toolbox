@@ -1,0 +1,39 @@
+#!/bin/sh
+# debsecos-toolbox create|run CMD...|enter|update|remove
+# Parrot security tools live in a rootless container, NOT in the base system:
+# a bad or compromised tool package cannot touch the host as root.
+# Host network is shared (distrobox default), the home folder is NOT (own home inside).
+set -eu
+name=debsecos-tools
+# Pin to a digest before release (docs/security.md). Official image: https://hub.docker.com/r/parrotsec/security
+image="${DEBSECOS_TOOLS_IMAGE:-docker.io/parrotsec/security:latest}"
+home="${XDG_DATA_HOME:-$HOME/.local/share}/debsecos/toolbox-home"
+
+exists() { podman container exists "$name" 2>/dev/null; }
+
+case "${1:-}" in
+    create)
+        exists && { echo "already created"; exit 0; }
+        mkdir -p "$home"
+        distrobox create --yes --name "$name" --image "$image" --home "$home" \
+            --additional-flags "--security-opt=no-new-privileges"
+        ;;
+    run)
+        shift
+        exists || "$0" create
+        exec distrobox enter "$name" -- "$@"
+        ;;
+    enter)
+        exists || "$0" create
+        exec distrobox enter "$name"
+        ;;
+    update)
+        exists || exit 0
+        distrobox enter "$name" -- sudo apt-get update
+        distrobox enter "$name" -- sudo apt-get -y full-upgrade
+        ;;
+    remove)
+        distrobox rm --force "$name"
+        ;;
+    *) echo "usage: debsecos-toolbox create|run CMD...|enter|update|remove" >&2; exit 2 ;;
+esac

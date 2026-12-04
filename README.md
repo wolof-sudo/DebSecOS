@@ -6,9 +6,9 @@ A clean, minimal, hardware-friendly desktop operating system for everyday use, b
 - **Minimal and debloated**: one app per job, icon-first controls without labels under buttons, nothing preinstalled that you would not use daily.
 - **Calm, premium design**: Hyprland compositor with a custom Quickshell shell (top bar, Activity Capsule, launcher, control center). A subtle liquid-glass material (ported from [liquidGL](https://github.com/naughtyduk/liquidGL), MIT) on a few floating surfaces only.
 - **Your phone on your desktop**: real screen mirroring from Android through the small *DebSecOS Mirror* app (`android-mirror/`) – encrypted, paired with a 6-digit code, nothing else.
-- **Secure by default**: LUKS2 full-disk encryption at install time, per-folder vaults (gocryptfs), file encryption (age, GnuPG), minimal open services.
+- **Secure by default**: mandatory LUKS2 full-disk encryption with TPM2 unlock and recovery key, Secure Boot, silent security updates, snapshots before every update, default-deny firewall, sandboxed Flatpak apps, vaults (gocryptfs). See [docs/security.md](docs/security.md).
 - **Light on hardware**: zram, tmpfs `/tmp`, minimal services, Eco mode that turns off blur, glass, shadows and animations.
-- **Security tools that blend in**: pentest and forensics tools from the Parrot "echo" repository are preinstalled, but they appear where everyday tasks happen ("Inspect file", "Devices on this network") instead of a separate hacking menu. No background services until you use one. See [docs/integration.md](docs/integration.md).
+- **Security tools that blend in**: pentest and forensics tools are preinstalled (the Parrot set in a separate rootless container), but they appear where everyday tasks happen ("Inspect file", "Devices on this network") instead of a separate hacking menu. No background services until you use one. See [docs/integration.md](docs/integration.md).
 - **English first**, other languages via open, community-maintained language packs.
 
 > Status: **pre-alpha / scaffolding.** Nothing here boots yet. See [docs/roadmap.md](docs/roadmap.md) and the binding [Do's and Don'ts](docs/requirements.md).

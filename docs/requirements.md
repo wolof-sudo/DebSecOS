@@ -14,8 +14,8 @@ Status: **plan** = already in the design/plan, **new** = added because of this l
 | 4 | Speed and efficiency | Hardware budgets (docs/hardware.md), `vfr`, zram, no polling below 2 s | 1–3 | plan |
 | 5 | Minimal background processes, no bloat | systemd preset disables services; tools have no services; one app per job | 1 | plan |
 | 6 | Performance monitoring and management | Capsule "System" tile (CPU/RAM/temp) + a small task view (end process, see what wakes the CPU) built on `/proc`, no extra daemon | 4 | new |
-| 7 | Strong, user-friendly security | LUKS2 at install, vaults, integrated tool actions, AppArmor, nftables default deny inbound | 1–5 | plan |
-| 8 | Regular, unobtrusive security updates | `unattended-upgrades` for Debian security only, installed in the background, a quiet dot in the bar when a reboot is needed – never a forced restart | 4 | new |
+| 7 | Strong, user-friendly security | Security v1 in [security.md](security.md): mandatory LUKS2 + TPM2, Secure Boot, firewall, Flatpak sandbox, tools container, security panel | 1–5 | plan |
+| 8 | Regular, unobtrusive security updates | `unattended-upgrades` for Debian security only, daily, a quiet restart icon in the bar when needed – never a forced restart; snapshot before every update | 4 | built |
 | 9 | Advanced privacy settings, clear data management | Settings → Privacy: one page that lists what is stored where (vaults, browser data, recent files, clipboard history) with a clear button each; Tor/VPN toggle | 4 | new |
 | 10 | Compatibility with older software/hardware | Cheap form only: Debian amd64 baseline, Xwayland for X11 apps, Eco path for old GPUs. Wine/Flatpak optional, not preinstalled | 1–5 | plan |
 | 11 | Legacy options in settings | Rows inside Advanced mode: Xwayland scaling, older GPU path (= Eco). After the first alpha | 6+ | resolved |

@@ -10,5 +10,5 @@ Package: debsecos-base
 Architecture: all
 Depends: ${misc:Depends}, zram-tools, apparmor, nftables
 Description: DebSecOS base system tuning
- APT sources and pinning (Parrot echo pinned to 100), zram swap,
+ APT pinning for the Hyprland stack from backports, zram swap,
  journald limits, hardened sysctl and services disabled by default.

@@ -1,0 +1,58 @@
+#!/usr/bin/env python3
+"""debsecos-appperms [--json] – list Flatpak apps and flag broad permissions.
+
+Flags: session bus, system bus, home or host filesystem, devices=all.
+The Settings app shows these as toggles (`flatpak override --user`)."""
+import json
+import subprocess
+import sys
+
+RISKY = {
+    "socket=session-bus": "Talks to all your apps (session bus)",
+    "socket=system-bus": "Talks to system services (system bus)",
+    "filesystems=home": "Reads and writes your whole home folder",
+    "filesystems=host": "Reads and writes the whole computer",
+    "devices=all": "Uses all devices (camera, USB, ...)",
+}
+
+
+def apps():
+    out = subprocess.run(["flatpak", "list", "--app", "--columns=application"],
+                         capture_output=True, text=True, check=False).stdout
+    return [a for a in out.split() if a]
+
+
+def permissions(app):
+    out = subprocess.run(["flatpak", "info", "--show-permissions", app],
+                         capture_output=True, text=True, check=False).stdout
+    found, section = [], ""
+    for line in out.splitlines():
+        line = line.strip()
+        if line.startswith("["):
+            section = line
+            continue
+        if section != "[Context]" or "=" not in line:
+            continue
+        key, values = line.split("=", 1)
+        for v in values.split(";"):
+            v = v.strip()
+            for token in (f"{key}={v}", f"{key}={v.split(':')[0]}"):
+                if token in RISKY and token not in found:
+                    found.append(token)
+    return found
+
+
+def main():
+    result = [{"app": a, "risky": [{"id": r, "text": RISKY[r]} for r in permissions(a)]} for a in apps()]
+    if "--json" in sys.argv:
+        print(json.dumps(result))
+        return
+    for item in result:
+        flag = "!" if item["risky"] else " "
+        print(f"{flag} {item['app']}")
+        for r in item["risky"]:
+            print(f"    {r['text']}")
+
+
+if __name__ == "__main__":
+    main()

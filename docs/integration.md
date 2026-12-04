@@ -1,6 +1,6 @@
 # How the security tools blend in
 
-The tools are preinstalled (`debsecos-tools`), but there is **no separate "Security" or "Hacking" menu**. Each tool shows up where an everyday task already happens, as one quiet action. Nothing runs in the background; no tool installs a service that starts at boot.
+The tools are preinstalled (`debsecos-tools`): everyday-safe ones from Debian main on the host, the Parrot set in a rootless container (`debsecos-toolbox`, see [security.md](security.md)). There is **no separate "Security" or "Hacking" menu**. Each tool shows up where an everyday task already happens, as one quiet action. Nothing runs in the background; no tool installs a service that starts at boot.
 
 | Everyday place | Action (icon + tooltip) | Tools behind it |
 | --- | --- | --- |

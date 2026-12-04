@@ -1,0 +1,14 @@
+#!/bin/sh
+# Called by Calamares before files are copied. $1 = target root mount point (unused before mount);
+# checks the partition plan instead: the root partition must be a LUKS2 container.
+set -eu
+root_src=$(findmnt -n -o SOURCE --target "${1:-/tmp/calamares-root}" 2>/dev/null || true)
+for dev in $(lsblk -n -p -o NAME,TYPE | awk '$2=="crypt"{print $1}'); do
+    if [ -n "$root_src" ] && [ "$root_src" = "$dev" ]; then exit 0; fi
+done
+# before mount, accept when any LUKS2 container was created on the target disk
+for part in $(lsblk -n -p -o NAME,FSTYPE | awk '$2=="crypto_LUKS"{print $1}'); do
+    if cryptsetup luksDump "$part" 2>/dev/null | grep -q '^Version:[[:space:]]*2'; then exit 0; fi
+done
+echo "DebSecOS needs full-disk encryption. Go back and tick 'Encrypt system'." >&2
+exit 1

@@ -1,0 +1,4 @@
+// Snapshot of / before and after every apt/dpkg run (Btrfs + snapper). Rollback: boot menu
+// (grub-btrfs, see docs/security.md) or `snapper -c root undochange`.
+DPkg::Pre-Invoke  { "if [ -x /usr/lib/debsecos/snapshot ]; then /usr/lib/debsecos/snapshot pre  || true; fi"; };
+DPkg::Post-Invoke { "if [ -x /usr/lib/debsecos/snapshot ]; then /usr/lib/debsecos/snapshot post || true; fi"; };

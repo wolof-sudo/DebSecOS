@@ -1,0 +1,40 @@
+#!/bin/sh
+# debsecos-security status [--json]
+# The four lights of the security panel: encrypted, updates current, firewall on, Secure Boot on.
+# Values: ok | warn | off | unknown. Read-only, runs as the user.
+set -u
+
+encrypted() {
+    src=$(findmnt -n -o SOURCE / 2>/dev/null | sed 's/\[.*//')
+    [ -n "$src" ] || { echo unknown; return; }
+    if lsblk -s -n -o TYPE "$src" 2>/dev/null | grep -qx crypt; then echo ok; else echo off; fi
+}
+
+updates() {
+    # security updates pending = warn; reboot needed after an update = warn
+    if [ -f /run/reboot-required ]; then echo warn; return; fi
+    stamp=/var/lib/apt/periodic/unattended-upgrades-stamp
+    if [ -f "$stamp" ] && [ "$(( $(date +%s) - $(stat -c %Y "$stamp") ))" -lt 259200 ]; then echo ok; else echo warn; fi
+}
+
+firewall() {
+    if [ -r /etc/nftables.conf ] && systemctl is-active -q nftables.service 2>/dev/null; then echo ok; else echo off; fi
+}
+
+secureboot() {
+    if command -v mokutil >/dev/null 2>&1; then
+        case "$(mokutil --sb-state 2>/dev/null)" in
+            *enabled*) echo ok ;; *disabled*) echo off ;; *) echo unknown ;;
+        esac
+    elif [ -d /sys/firmware/efi ]; then echo unknown
+    else echo off    # legacy BIOS boot: no Secure Boot possible
+    fi
+}
+
+e=$(encrypted); u=$(updates); f=$(firewall); s=$(secureboot)
+if [ "${2:-}" = --json ] || [ "${1:-}" = --json ]; then
+    printf '{"encrypted":"%s","updates":"%s","firewall":"%s","secureboot":"%s","reboot_required":%s}\n' \
+        "$e" "$u" "$f" "$s" "$([ -f /run/reboot-required ] && echo true || echo false)"
+else
+    printf 'Disk encrypted:   %s\nSecurity updates: %s\nFirewall:         %s\nSecure Boot:      %s\n' "$e" "$u" "$f" "$s"
+fi

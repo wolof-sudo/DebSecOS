@@ -1,4 +1,3 @@
-etc/apt/sources.list.d/parrot-echo.sources /etc/apt/sources.list.d/
 etc/apt/preferences.d/debsecos-pinning /etc/apt/preferences.d/
 etc/default/zramswap /etc/default/
 etc/systemd/journald.conf.d/50-debsecos.conf /etc/systemd/journald.conf.d/

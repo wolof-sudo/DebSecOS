@@ -1,0 +1,23 @@
+#!/bin/sh
+set -e
+if [ "$1" = configure ]; then
+    # Firewall: our ruleset becomes the boot-time config (keeps a backup of the old one once)
+    if [ -f /etc/nftables.conf ] && ! grep -q debsecos /etc/nftables.conf; then
+        cp -n /etc/nftables.conf /etc/nftables.conf.debsecos-orig || true
+    fi
+    printf '#!/usr/sbin/nft -f\n# managed by debsecos-security\ninclude "/usr/share/debsecos/security/debsecos.nft"\n' > /etc/nftables.conf
+    systemctl enable nftables.service >/dev/null 2>&1 || true
+    systemctl restart nftables.service >/dev/null 2>&1 || true
+    # Snapper config for / when / is Btrfs and none exists yet
+    if [ "$(findmnt -n -o FSTYPE /)" = btrfs ] && ! snapper -c root list >/dev/null 2>&1; then
+        snapper -c root create-config / >/dev/null 2>&1 || true
+        snapper -c root set-config NUMBER_LIMIT=10 TIMELINE_CREATE=no >/dev/null 2>&1 || true
+    fi
+    # Flathub, system-wide (desktop apps come as Flatpak; the browser stays a Debian package)
+    flatpak remote-add --if-not-exists --system flathub https://dl.flathub.org/repo/flathub.flatpakrepo >/dev/null 2>&1 || true
+    # AppArmor stays on (Debian default); load our profiles
+    if command -v apparmor_parser >/dev/null 2>&1 && aa-enabled -q 2>/dev/null; then
+        apparmor_parser -r /etc/apparmor.d/usr.bin.debsecos-mirror >/dev/null 2>&1 || true
+    fi
+fi
+#DEBHELPER#

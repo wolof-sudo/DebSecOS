@@ -1,0 +1,12 @@
+bin/debsecos-firewall /usr/bin/
+bin/debsecos-security /usr/bin/
+bin/debsecos-diskguard /usr/bin/
+bin/debsecos-appperms /usr/bin/
+lib/snapshot /usr/lib/debsecos/
+nftables/debsecos.nft /usr/share/debsecos/security/
+nm-dispatcher/90-debsecos-firewall /etc/NetworkManager/dispatcher.d/
+apt/52debsecos-unattended-upgrades /etc/apt/apt.conf.d/
+apt/21debsecos-periodic /etc/apt/apt.conf.d/
+apt/80debsecos-snapshot /etc/apt/apt.conf.d/
+apparmor/usr.bin.debsecos-mirror /etc/apparmor.d/
+polkit/org.debsecos.policy /usr/share/polkit-1/actions/

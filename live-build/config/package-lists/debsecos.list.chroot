@@ -2,5 +2,13 @@
 calamares
 calamares-settings-debian
 cryptsetup
+btrfs-progs
+dracut
+systemd-cryptsetup
+tpm2-tools
 linux-image-amd64
 firmware-linux-free
+# Secure Boot chain (signed shim + GRUB); stays on, the security panel warns when it is off
+shim-signed
+grub-efi-amd64-signed
+mokutil

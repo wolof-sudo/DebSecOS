@@ -15,11 +15,13 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: shellcheck
-        run: shellcheck scripts/*.sh live-build/auto/config packages/*/bin/* packages/debsecos-base/debian/postinst
+        run: |
+          files=$(grep -lE '^#!/bin/(ba)?sh' scripts/*.sh live-build/auto/config packages/*/bin/* packages/*/lib/* packages/*/nm-dispatcher/* packages/*/debian/postinst live-build/config/hooks/normal/* live-build/config/includes.chroot/usr/lib/debsecos/*)
+          shellcheck $files
       - name: Python checks
         run: |
           pip install pyflakes
-          python3 -m pyflakes desktop/mirror theme/generator
+          python3 -m pyflakes desktop/mirror theme/generator packages/debsecos-security/bin/debsecos-appperms
           python3 theme/generator/generate.py theme/tokens/tokens.json /tmp/theme
           python3 -I desktop/mirror/tests/test_protocol.py
 

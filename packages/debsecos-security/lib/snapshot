@@ -1,0 +1,14 @@
+#!/bin/sh
+# Called by apt before/after dpkg. Pairs pre/post snapshots; quiet and never blocks apt.
+set -eu
+command -v snapper >/dev/null 2>&1 || exit 0
+snapper -c root list >/dev/null 2>&1 || exit 0      # no root config (not Btrfs) -> nothing to do
+state=/run/debsecos-snapshot-pre
+case "$1" in
+    pre)  snapper -c root create --type pre --cleanup-algorithm number --print-number \
+              --description "before apt" > "$state" ;;
+    post) [ -s "$state" ] || exit 0
+          snapper -c root create --type post --pre-number "$(cat "$state")" --cleanup-algorithm number \
+              --description "after apt"
+          rm -f "$state" ;;
+esac
