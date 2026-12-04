@@ -34,7 +34,7 @@ runcmd:
 YAML
 genisoimage -quiet -o "$work/seed.iso" -V cidata -J -r "$seed"
 
-Xvfb :99 -screen 0 "${W}x${H}x24" -nolisten tcp &
+Xvfb :99 -screen 0 2560x1600x24 -nolisten tcp &
 xvfb=$!
 export DISPLAY=:99
 sleep 2
