@@ -16,7 +16,7 @@ jobs:
       - uses: actions/checkout@v4
       - name: shellcheck
         run: |
-          files=$(grep -lE '^#!/bin/(ba)?sh' scripts/*.sh live-build/auto/config packages/*/bin/* packages/*/lib/* packages/*/nm-dispatcher/* packages/*/debian/postinst live-build/config/hooks/normal/* live-build/config/includes.chroot/usr/lib/debsecos/*)
+          files=$(grep -d skip -lE '^#!/bin/(ba)?sh' scripts/*.sh live-build/auto/config packages/*/bin/* packages/*/lib/* packages/*/nm-dispatcher/* packages/*/debian/postinst live-build/config/hooks/normal/* live-build/config/includes.chroot/usr/lib/debsecos/*)
           shellcheck $files
       - name: Python checks
         run: |
