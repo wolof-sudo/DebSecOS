@@ -60,8 +60,9 @@ PanelWindow {
         border.color: Theme.line
         MouseArea { anchors.fill: parent }
 
+        // Rule 24: card 24 → app tiles 16 (8 px inset); buttons inside tiles sit 16 px in → free capsules
         Flickable {
-            anchors { fill: parent; margins: Theme.space * 3 }
+            anchors { fill: parent; margins: Theme.space }
             contentHeight: body.implicitHeight
             clip: true
 
@@ -73,12 +74,16 @@ PanelWindow {
                 Keys.onEscapePressed: page.visible = false
 
                 Text {
+                    Layout.margins: Theme.space * 2
+                    Layout.bottomMargin: 0
                     text: qsTr("Windows apps")
                     color: Theme.text; font.family: Theme.fontUi; font.pixelSize: Theme.sizeTitle
                 }
                 Text {
                     visible: page.apps.length === 0
                     Layout.fillWidth: true
+                    Layout.leftMargin: Theme.space * 2
+                    Layout.rightMargin: Theme.space * 2
                     wrapMode: Text.Wrap
                     text: qsTr("Open a Windows program (.exe) and it shows up here.")
                     color: Theme.textMuted; font.family: Theme.fontUi; font.pixelSize: Theme.sizeBody
@@ -86,13 +91,18 @@ PanelWindow {
 
                 Repeater {
                     model: page.apps
-                    delegate: ColumnLayout {
-                        id: appRow
-                        required property var modelData
-                        Layout.fillWidth: true
+                    delegate: Rectangle {
+                      id: appRow
+                      required property var modelData
+                      Layout.fillWidth: true
+                      implicitHeight: appCol.implicitHeight + Theme.space * 4
+                      radius: Theme.radiusRow
+                      color: Theme.surfaceRaised
+                      ColumnLayout {
+                        id: appCol
+                        anchors { fill: parent; margins: Theme.space * 2 }
                         spacing: Theme.space
-
-                        Rectangle { Layout.fillWidth: true; height: 1; color: Theme.line }
+                        readonly property var modelData: appRow.modelData
                         RowLayout {
                             Layout.fillWidth: true
                             Text {
@@ -128,22 +138,22 @@ PanelWindow {
                         }
                         RowLayout {
                             spacing: Theme.space
-                            Button {
+                            TextButton {
                                 text: qsTr("Share a folder")
                                 onClicked: { page.shareFor = modelData.name; folderDialog.open(); }
                             }
                             Item { Layout.fillWidth: true }
                             // Irreversible actions keep text and need a second click
-                            Button {
+                            TextButton {
                                 text: page.confirm === "reset:" + modelData.name ? qsTr("Really reset?") : qsTr("Reset")
                                 onClicked: {
                                     if (page.confirm === "reset:" + modelData.name) { page.confirm = ""; page.run(["reset", modelData.name]); }
                                     else page.confirm = "reset:" + modelData.name;
                                 }
                             }
-                            Button {
+                            TextButton {
+                                danger: true
                                 text: page.confirm === "delete:" + modelData.name ? qsTr("Really delete?") : qsTr("Delete")
-                                palette.buttonText: Theme.danger
                                 onClicked: {
                                     if (page.confirm === "delete:" + modelData.name) { page.confirm = ""; page.run(["delete", modelData.name]); }
                                     else page.confirm = "delete:" + modelData.name;
@@ -151,6 +161,7 @@ PanelWindow {
                             }
                         }
                     }
+                      }
                 }
             }
         }

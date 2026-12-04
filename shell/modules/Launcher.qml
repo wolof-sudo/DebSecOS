@@ -22,53 +22,75 @@ PanelWindow {
     Rectangle {
         id: panel
         width: 640
-        height: Math.min(480, column.implicitHeight + Theme.space * 4)
+        height: Math.min(560, search.parent.implicitHeight + results.contentHeight + Theme.space * 3)
         anchors.horizontalCenter: parent.horizontalCenter
         y: parent.height * 0.2
         radius: Theme.radiusCard
         color: Theme.surface
         // Glass on the launcher is allowed by rule 22 (only one popup at a time).
 
+        // Rule 24: card 24 → search field and rows 16 (8 px inset) → icon tile 8 (8 px inset)
         ColumnLayout {
             id: column
             anchors.fill: parent
-            anchors.margins: Theme.space * 2
+            anchors.margins: Theme.space
             spacing: Theme.space
 
-            TextInput {
-                id: search
+            Rectangle {
                 Layout.fillWidth: true
-                focus: launcher.visible
-                color: Theme.text
-                font.family: Theme.fontUi
-                font.pixelSize: Theme.sizeTitle
-                Accessible.name: qsTr("Search")
-                Keys.onEscapePressed: launcher.visible = false
-                Keys.onReturnPressed: if (results.count > 0) results.itemAtIndex(0).launch()
+                implicitHeight: Theme.space * 7
+                radius: Theme.radiusRow
+                color: Theme.surfaceRaised
+                TextInput {
+                    id: search
+                    anchors { fill: parent; leftMargin: Theme.space * 2; rightMargin: Theme.space * 2 }
+                    verticalAlignment: TextInput.AlignVCenter
+                    focus: launcher.visible
+                    color: Theme.text
+                    font.family: Theme.fontUi
+                    font.pixelSize: Theme.sizeTitle
+                    Accessible.name: qsTr("Search")
+                    Keys.onEscapePressed: launcher.visible = false
+                    Keys.onReturnPressed: if (results.count > 0) results.itemAtIndex(0).launch()
+                }
             }
 
             ListView {
                 id: results
                 Layout.fillWidth: true
                 Layout.fillHeight: true
+                implicitHeight: contentHeight
                 clip: true
                 model: ScriptModel {
                     values: DesktopEntries.applications.values
                         .filter(a => !a.noDisplay && !Settings.hiddenApps.includes(a.id) && a.name.toLowerCase().includes(search.text.toLowerCase()))
                         .slice(0, 8)
                 }
-                delegate: Item {
+                delegate: Rectangle {
+                    id: row
                     required property var modelData
+                    required property int index
                     width: ListView.view.width
-                    height: Theme.space * 5
+                    height: Theme.space * 7
+                    radius: Theme.radiusRow
+                    color: rowArea.containsMouse || (index === 0 && search.text !== "") ? Theme.surfaceRaised : "transparent"
                     function launch() { modelData.execute(); launcher.visible = false; search.text = "" }
-                    Row {
+                    Rectangle {
+                        id: tile
+                        x: Theme.space
                         anchors.verticalCenter: parent.verticalCenter
-                        spacing: Theme.space * 2
-                        Image { source: Quickshell.iconPath(modelData.icon, true); sourceSize: Qt.size(24, 24) }
-                        Text { text: modelData.name; color: Theme.text; font.family: Theme.fontUi; font.pixelSize: Theme.sizeBody }
+                        width: Theme.space * 5; height: width
+                        radius: Theme.radiusInner
+                        color: Theme.surfaceRaised
+                        Image { anchors.centerIn: parent; source: Quickshell.iconPath(row.modelData.icon, true); sourceSize: Qt.size(24, 24) }
                     }
-                    MouseArea { anchors.fill: parent; onClicked: parent.launch() }
+                    Text {
+                        anchors { left: tile.right; leftMargin: Theme.space * 2; right: parent.right; rightMargin: Theme.space * 2; verticalCenter: parent.verticalCenter }
+                        text: row.modelData.name
+                        elide: Text.ElideRight
+                        color: Theme.text; font.family: Theme.fontUi; font.pixelSize: Theme.sizeBody
+                    }
+                    MouseArea { id: rowArea; anchors.fill: parent; hoverEnabled: true; onClicked: row.launch() }
                 }
             }
         }

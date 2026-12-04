@@ -87,22 +87,11 @@ Scope {
                     spacing: Theme.space
                     Repeater {
                         model: root.spec ? root.spec.actions.slice().reverse() : []
-                        delegate: Rectangle {
+                        delegate: TextButton {
                             required property var modelData
-                            implicitWidth: label.implicitWidth + Theme.space * 4
-                            implicitHeight: Theme.space * 5
-                            radius: height / 2
-                            color: modelData.primary ? Theme.accent : area.containsMouse ? Theme.surfaceRaised : "transparent"
-                            Accessible.role: Accessible.Button
-                            Accessible.name: modelData.label
-                            Text {
-                                id: label
-                                anchors.centerIn: parent
-                                text: modelData.label
-                                color: modelData.primary ? Theme.onAccent : Theme.text
-                                font.family: Theme.fontUi; font.pixelSize: Theme.sizeBody
-                            }
-                            MouseArea { id: area; anchors.fill: parent; hoverEnabled: true; onClicked: root.answer(modelData.id) }
+                            text: modelData.label
+                            primary: modelData.primary === true
+                            onClicked: root.answer(modelData.id)
                         }
                     }
                 }

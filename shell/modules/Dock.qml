@@ -207,15 +207,47 @@ PanelWindow {
                 anchors.margins: Theme.space
                 clip: true
                 model: windowList.group ? windowList.group.windows : []
-                delegate: ItemDelegate {
+                // Rule 24: popup 24 → row 16 (8 px inset) → close button 8 (8 px inset)
+                delegate: AbstractButton {
+                    id: winRow
                     required property var modelData
                     width: ListView.view.width
                     height: Theme.taskbarListRow
-                    text: modelData.title
-                    font.family: Theme.fontUi
-                    font.pixelSize: Theme.sizeBody
-                    highlighted: modelData.activated
+                    hoverEnabled: true
+                    leftPadding: Theme.space * 2
+                    rightPadding: Theme.space
+                    Accessible.name: modelData.title
                     onClicked: { modelData.activate(); windowList.visible = false; }
+                    background: Rectangle {
+                        radius: Theme.radiusRow
+                        color: winRow.modelData.activated ? Theme.surface : winRow.hovered ? Theme.line : "transparent"
+                    }
+                    contentItem: Item {
+                        Text {
+                            anchors { left: parent.left; right: closeBtn.left; rightMargin: Theme.space; verticalCenter: parent.verticalCenter }
+                            text: winRow.modelData.title
+                            elide: Text.ElideRight
+                            color: Theme.text; font.family: Theme.fontUi; font.pixelSize: Theme.sizeBody
+                        }
+                        AbstractButton {
+                            id: closeBtn
+                            width: Theme.space * 4; height: Theme.space * 4
+                            anchors { right: parent.right; verticalCenter: parent.verticalCenter }
+                            hoverEnabled: true
+                            visible: winRow.hovered || activeFocus
+                            Accessible.name: qsTr("Close window")
+                            onClicked: winRow.modelData.close()
+                            background: Rectangle { radius: Theme.radiusInner; color: closeBtn.hovered ? Theme.surfaceRaised : "transparent" }
+                            contentItem: Image {
+                                source: Qt.resolvedUrl("../icons/16/stop.svg")
+                                sourceSize: Qt.size(16, 16)
+                                fillMode: Image.Pad
+                            }
+                            ToolTip.visible: hovered
+                            ToolTip.delay: Theme.taskbarTooltipDelayMs
+                            ToolTip.text: qsTr("Close window")
+                        }
+                    }
                 }
             }
         }
@@ -243,16 +275,22 @@ PanelWindow {
                 anchors.margins: Theme.space
                 MenuItem {
                     width: parent.width; height: Theme.taskbarMenuRow
+                    leftPadding: Theme.space * 2; rightPadding: Theme.space
+                    background: Rectangle { radius: Theme.radiusRow; color: parent.highlighted || parent.hovered ? Theme.line : "transparent" }
                     text: qsTr("New window")
                     onClicked: { tasks.newWindow(menu.group); menu.visible = false; }
                 }
                 MenuItem {
                     width: parent.width; height: Theme.taskbarMenuRow
+                    leftPadding: Theme.space * 2; rightPadding: Theme.space
+                    background: Rectangle { radius: Theme.radiusRow; color: parent.highlighted || parent.hovered ? Theme.line : "transparent" }
                     text: menu.group && menu.group.pinned ? qsTr("Unpin from dock") : qsTr("Pin to dock")
                     onClicked: { menu.group.pinned ? Settings.unpin(menu.group.id) : Settings.pin(menu.group.id); menu.visible = false; }
                 }
                 MenuItem {
                     width: parent.width; height: Theme.taskbarMenuRow
+                    leftPadding: Theme.space * 2; rightPadding: Theme.space
+                    background: Rectangle { radius: Theme.radiusRow; color: parent.highlighted || parent.hovered ? Theme.line : "transparent" }
                     visible: menu.group !== null && menu.group.windows.length > 0
                     text: menu.group ? qsTr("Close %n window(s)", "", menu.group.windows.length) : ""
                     onClicked: { tasks.closeAll(menu.group); menu.visible = false; }

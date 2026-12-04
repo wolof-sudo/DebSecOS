@@ -5,3 +5,4 @@ IconButton 1.0 IconButton.qml
 StateRing 1.0 StateRing.qml
 singleton SecurityState 1.0 SecurityState.qml
 SecurityLights 1.0 SecurityLights.qml
+TextButton 1.0 TextButton.qml

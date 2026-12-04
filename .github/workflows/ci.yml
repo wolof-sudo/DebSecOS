@@ -23,6 +23,7 @@ jobs:
           pip install pyflakes
           python3 -m pyflakes desktop/mirror desktop/winapps theme/generator packages/debsecos-security/bin/debsecos-appperms
           python3 theme/generator/generate.py theme/tokens/tokens.json /tmp/theme
+          python3 scripts/icon-strokes.py --check
           python3 -I desktop/mirror/tests/test_protocol.py
           pip install pefile
           python3 -I desktop/winapps/tests/test_winapps.py
