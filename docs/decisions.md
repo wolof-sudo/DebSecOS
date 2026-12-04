@@ -13,6 +13,7 @@
 | D9 | iPhone: view-only via UxPlay | Apple allows no control from Linux without jailbreak | decided |
 | D10 | License GPL-3.0 for the whole repo | Owner set it when creating the repo | decided |
 | D11 | Owner's Do's and Don'ts list is binding (docs/requirements.md) | Owner decision 2026-12-03 | decided |
+| D12 | Taskbar is a dock at the bottom centre (owner rejected the top-bar island 30a because it clashes with the capsule). Own ring state signal, no magnification by default | Owner decision 2026-12-04 | decided |
 
 ## Open
 
@@ -22,4 +23,5 @@
 - Wayland drag-and-drop from a layer-shell surface (capsule "Shelf") – needs a spike.
 - Accessibility of the Quickshell shell with Orca (Phase 3 test, release blocker).
 - Voice control candidate (Numen?) – evaluate.
+- Glass budget with the dock (rule 22: bar + capsule + dock + popup = 4) – design proposal pending.
 - Rule 6/13 vs. rule 20: text chips in the capsule stay (navigation), labels on buttons go. Owner to confirm.

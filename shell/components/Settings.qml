@@ -1,4 +1,6 @@
-// Runtime settings. Eco mode is read from the same flag file the `debsecos-eco` script writes.
+// Runtime settings.
+// - Eco mode: flag file written by `debsecos-eco`.
+// - Shell options (rule 23: only on/off values): ~/.config/debsecos/shell.json
 pragma Singleton
 import QtQuick
 import Quickshell
@@ -12,11 +14,47 @@ Singleton {
     // Rule 22: glass off in Eco mode and on battery below 20 %
     readonly property bool glassAllowed: !eco && !(onBattery && batteryPercent < 20)
 
+    // User options – the only two the taskbar has (design 30a, rule 23)
+    property alias taskbarEnabled: shellConfig.taskbarEnabled
+    property alias autohide: shellConfig.autohide
+    property alias pins: shellConfig.pins
+
+    function pin(id) {
+        if (!shellConfig.pins.includes(id)) shellConfig.pins = shellConfig.pins.concat([id]);
+    }
+    function unpin(id) {
+        shellConfig.pins = shellConfig.pins.filter(p => p !== id);
+    }
+    function movePin(id, delta) {
+        const p = shellConfig.pins.slice();
+        const i = p.indexOf(id), j = i + delta;
+        if (i < 0 || j < 0 || j >= p.length) return;
+        p.splice(i, 1);
+        p.splice(j, 0, id);
+        shellConfig.pins = p;
+    }
+
     FileView {
         path: Quickshell.env("XDG_RUNTIME_DIR") + "/debsecos/eco"
         watchChanges: true
         onFileChanged: reload()
         onLoaded: root.eco = text().trim() === "1"
         onLoadFailed: root.eco = false
+    }
+
+    FileView {
+        path: Quickshell.env("HOME") + "/.config/debsecos/shell.json"
+        watchChanges: true
+        onFileChanged: reload()
+        onAdapterUpdated: writeAdapter()
+        onLoadFailed: error => { if (error === FileViewError.FileNotFound) writeAdapter(); }
+
+        JsonAdapter {
+            id: shellConfig
+            property bool taskbarEnabled: true
+            property bool autohide: false
+            // desktop entry ids, in order
+            property list<string> pins: ["firefox-esr", "thunar", "foot", "debsecos-mirror"]
+        }
     }
 }

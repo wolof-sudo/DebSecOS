@@ -2,3 +2,4 @@ singleton Theme 1.0 Theme.qml
 singleton Settings 1.0 Settings.qml
 LiquidGlass 1.0 LiquidGlass.qml
 IconButton 1.0 IconButton.qml
+StateRing 1.0 StateRing.qml

@@ -96,8 +96,14 @@ def gen_qml(t, c, variant):
     lines.append(f"    readonly property int duration: {t['motion']['durationMs']}")
     e = t["motion"]["easing"]
     lines.append(f"    readonly property var easing: [{e[0]}, {e[1]}, {e[2]}, {e[3]}, 1, 1]")
-    for k, v in t["capsule"].items():
-        lines.append(f"    readonly property int capsule{k[0].upper() + k[1:]}: {v}")
+    accents = {k: v[variant] for k, v in t.get("accents", {}).items() if not k.startswith("_")}
+    lines.append("    readonly property var accents: " + json.dumps(accents))
+    for group in ("capsule", "bar", "taskbar"):
+        for k, v in t.get(group, {}).items():
+            if k.startswith("_"):
+                continue
+            kind = "int" if isinstance(v, int) else "real"
+            lines.append(f"    readonly property {kind} {group}{k[0].upper() + k[1:]}: {v}")
     for k, v in t["glass"].items():
         lines.append(f"    readonly property real glass{k[0].upper() + k[1:]}: {v}")
     for k, v in c.items():

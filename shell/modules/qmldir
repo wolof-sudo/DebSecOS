@@ -1,3 +1,6 @@
 Bar 1.0 Bar.qml
 Capsule 1.0 Capsule.qml
 Launcher 1.0 Launcher.qml
+Dock 1.0 Dock.qml
+AppButton 1.0 AppButton.qml
+TaskbarModel 1.0 TaskbarModel.qml
