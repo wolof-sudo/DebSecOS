@@ -1,0 +1,74 @@
+name: demo-video
+
+# Records a video of the DebSecOS shell: a Debian 13 VM (QEMU/KVM, software rendering) installs
+# Hyprland + Quickshell and the freshly built packages, logs into the real session and a script
+# opens and drives every shell surface. Manual start: Actions → demo-video → Run workflow.
+on:
+  workflow_dispatch:
+  push:
+    branches: [claude/project-thread-uqiaz7]
+    paths: [scripts/demo/**, shell/**, .github/workflows/demo-video.yml]
+
+permissions:
+  contents: write     # commits the README preview GIF
+
+jobs:
+  video:
+    runs-on: ubuntu-latest
+    timeout-minutes: 75
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build packages (Debian 13)
+        run: |
+          docker run --rm -v "$PWD:/w" -w /w debian:trixie sh -c '
+            apt-get update -q && apt-get install -y -q --no-install-recommends debhelper dpkg-dev python3 qt6-shader-baker qt6-l10n-tools >/dev/null &&
+            scripts/build-packages.sh debsecos-theme debsecos-shell debsecos-session debsecos-mirror debsecos-integration'
+          sudo chown -R "$(id -u):$(id -g)" out
+      - name: Enable KVM and install QEMU, Xvfb, ffmpeg
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+          sudo apt-get update -q
+          sudo apt-get install -y -q --no-install-recommends qemu-system-x86 qemu-system-gui qemu-utils xvfb ffmpeg genisoimage bc fonts-dejavu-core fontconfig
+      - name: Boot VM, run the demo, record
+        run: scripts/demo/run-vm.sh out/debs video
+      - name: README preview (GIF, sped up) committed to this branch
+        if: success()
+        run: |
+          mkdir -p docs/media
+          ffmpeg -loglevel error -y -i video/debsecos-demo.mp4 \
+            -vf "setpts=PTS/4,fps=8,scale=640:-1:flags=lanczos,split[a][b];[a]palettegen=max_colors=128[p];[b][p]paletteuse=dither=bayer:bayer_scale=4" \
+            docs/media/demo-preview.gif
+          ls -lh docs/media/demo-preview.gif
+          git config user.name "github-actions[bot]"
+          git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
+          git add docs/media/demo-preview.gif
+          git commit -m "README preview from demo-video run ${GITHUB_RUN_ID}"
+          git pull --rebase origin "$GITHUB_REF_NAME"
+          git push origin "HEAD:$GITHUB_REF_NAME"
+      - name: Show the end of the VM log
+        if: always()
+        run: |
+          sed "s/\r/\n/g" video/serial.log | grep -v "^$" | grep -v "^ *[0-9]*% \[" | tail -n 200 || true
+          cat video/guest/demo.log 2>/dev/null || true
+          tail -n 80 video/guest/quickshell.log 2>/dev/null || true
+          grep -iE "error|warn|fail" video/guest/hyprland.log 2>/dev/null | tail -n 40 || true
+      - name: Upload video
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: debsecos-demo-video
+          path: video/debsecos-demo.mp4
+          if-no-files-found: warn
+          retention-days: 30
+      - name: Upload logs and screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: debsecos-demo-logs
+          path: |
+            video/serial.log
+            video/console.log
+            video/steps.tsv
+            video/guest/
+          retention-days: 14

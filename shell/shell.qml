@@ -2,6 +2,7 @@
 // Theme.qml is generated into components/ at package build time (theme/generator).
 import QtQuick
 import Quickshell
+import Quickshell.Io
 import Quickshell.Wayland
 import "components"
 import "modules"
@@ -37,6 +38,14 @@ ShellRoot {
             Capsule { screen: perScreen.modelData; wallpaper: wallpaper }
             Dock { screen: perScreen.modelData; wallpaper: wallpaper }
         }
+    }
+
+    // Activity Capsule for helpers:  quickshell ipc -p /usr/share/debsecos/shell call capsule status 3
+    IpcHandler {
+        target: "capsule"
+        function status(text: string): void { Settings.capsuleStatus = text; if (text === "") Settings.capsuleOpen = false; }
+        function open(): void { Settings.capsuleOpen = true; }
+        function close(): void { Settings.capsuleOpen = false; }
     }
 
     Launcher { id: launcher }

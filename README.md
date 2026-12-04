@@ -12,6 +12,12 @@ A clean, minimal, hardware-friendly desktop operating system for everyday use, b
 - **Security tools that blend in**: pentest and forensics tools are preinstalled (the Parrot set in a separate rootless container), but they appear where everyday tasks happen ("Inspect file", "Devices on this network") instead of a separate hacking menu. No background services until you use one. See [docs/integration.md](docs/integration.md).
 - **English first**, other languages via open, community-maintained language packs.
 
+## Preview
+
+![DebSecOS shell demo: bar, Activity Capsule, dock, launcher, prompt, Windows apps page, phone receiver, Eco mode](docs/media/demo-preview.gif)
+
+Recorded automatically by [`.github/workflows/demo-video.yml`](.github/workflows/demo-video.yml): a Debian 13 VM on a GitHub runner installs the packages, logs into the real Hyprland session and a script drives every shell surface with mouse and keyboard. The runner has no GPU, so everything is software-rendered (Mesa llvmpipe) and sped up here; on real hardware motion is smoother. Full video with captions: the `debsecos-demo-video` artifact of the latest run.
+
 > Status: **pre-alpha / scaffolding.** Nothing here boots yet. See [docs/roadmap.md](docs/roadmap.md) and the binding [Do's and Don'ts](docs/requirements.md).
 
 ## Repository layout
