@@ -32,7 +32,7 @@ jobs:
       - name: Show the end of the VM log
         if: always()
         run: |
-          tail -n 150 video/serial.log || true
+          sed "s/\x1b\[[0-9;]*m//g; s/\r//g" video/serial.log | grep -vE "^\[ *[0-9]+\.[0-9]+\]|^\[  OK  \]|^ +(Stopping|Starting|Unmounting|Mounting)|^$" | tail -n 200 || true
           cat video/guest/demo.log 2>/dev/null || true
           tail -n 80 video/guest/quickshell.log 2>/dev/null || true
           grep -iE "error|warn|fail" video/guest/hyprland.log 2>/dev/null | tail -n 40 || true
