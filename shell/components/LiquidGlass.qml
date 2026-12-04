@@ -32,15 +32,26 @@ Item {
         border.color: Theme.line
     }
 
+    // Own copy of the wallpaper: a Qt Quick item can only be drawn in one window, and every
+    // glass surface lives in its own layer-shell window (found in the demo VM: "Cannot use
+    // same item on different windows"). Image is a texture provider, so it stays hidden.
+    Image {
+        id: wallpaperCopy
+        visible: false
+        source: root.wallpaper && !root.forceOverlay ? root.wallpaper.source : ""
+        width: root.wallpaper ? root.wallpaper.width : 1
+        height: root.wallpaper ? root.wallpaper.height : 1
+        sourceSize: Qt.size(width, height)
+        fillMode: Image.PreserveAspectCrop
+        asynchronous: true
+        cache: true
+    }
+
     ShaderEffect {
         anchors.fill: parent
         visible: root.state_ !== "opaque"
         blending: root.state_ === "overlay"
-        property variant source: ShaderEffectSource {
-            sourceItem: root.wallpaper
-            hideSource: false
-            live: false              // wallpaper is static: render once, not every frame
-        }
+        property variant source: wallpaperCopy
         readonly property point origin: root.screenPos
         property vector4d bounds: root.wallpaper
             ? Qt.vector4d(origin.x / root.wallpaper.width, origin.y / root.wallpaper.height,
