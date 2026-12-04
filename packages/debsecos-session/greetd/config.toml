@@ -1,0 +1,7 @@
+# DebSecOS login (greetd). Text greeter for now; a styled greeter is planned.
+[terminal]
+vt = 1
+
+[default_session]
+command = "agreety --cmd debsecos-session"
+user = "_greetd"

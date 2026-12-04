@@ -10,6 +10,8 @@ override_dh_auto_install:
 	mkdir -p debian/debsecos-theme/usr/share/debsecos/theme
 	cp -r build/theme/dark build/theme/light debian/debsecos-theme/usr/share/debsecos/theme/
 	ln -sfn dark debian/debsecos-theme/usr/share/debsecos/theme/current
+	mkdir -p debian/debsecos-theme/usr/share/debsecos/wallpapers
+	cp theme/wallpapers/default.png debian/debsecos-theme/usr/share/debsecos/wallpapers/
 
 override_dh_auto_clean:
 	rm -rf build

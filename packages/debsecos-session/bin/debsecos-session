@@ -1,0 +1,10 @@
+#!/bin/sh
+# Start the DebSecOS session. Hyprland >= 0.53 wants its watchdog wrapper start-hyprland.
+conf=/usr/share/debsecos/hypr/hyprland.conf
+export XDG_CURRENT_DESKTOP=Hyprland XDG_SESSION_TYPE=wayland XDG_SESSION_DESKTOP=DebSecOS
+# VMs without working 3D: software cursor avoids an invisible pointer
+if systemd-detect-virt -q 2>/dev/null; then export WLR_NO_HARDWARE_CURSORS=1; fi
+if command -v start-hyprland >/dev/null 2>&1; then
+    exec start-hyprland -- --config "$conf"
+fi
+exec Hyprland --config "$conf"

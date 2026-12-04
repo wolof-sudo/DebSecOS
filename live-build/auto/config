@@ -5,7 +5,8 @@ lb config noauto \
     --archive-areas "main contrib non-free-firmware" \
     --backports true \
     --debian-installer none \
-    --bootappend-live "boot=live components quiet splash" \
+    --initramfs dracut-live \
+    --bootappend-live "boot=live components rd.live.image root=live:CDLABEL=DebSecOS quiet splash" \
     --iso-application "DebSecOS" \
     --iso-volume "DebSecOS" \
     --memtest none \

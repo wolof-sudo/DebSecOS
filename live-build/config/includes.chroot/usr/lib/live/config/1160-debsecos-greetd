@@ -1,0 +1,19 @@
+#!/bin/sh
+# live-config: log the live user straight into the DebSecOS session (live system only;
+# the installed system keeps the normal greetd login from debsecos-session).
+set -e
+user="${LIVE_USERNAME:-user}"
+mkdir -p /etc/greetd
+cat > /etc/greetd/config.toml <<CONF
+# written by live-config (DebSecOS live system)
+[terminal]
+vt = 1
+
+[initial_session]
+command = "debsecos-session"
+user = "$user"
+
+[default_session]
+command = "agreety --cmd debsecos-session"
+user = "_greetd"
+CONF

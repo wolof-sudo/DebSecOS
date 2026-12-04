@@ -1,0 +1,4 @@
+# Hyprland 0.53 stack and Quickshell come from trixie-backports (same pin as debsecos-base)
+Package: hyprland* quickshell* xdg-desktop-portal-hyprland aquamarine* libaquamarine* libhyprland* hyprutils* libhyprutils* hyprlang* libhyprlang* hyprcursor* libhyprcursor* hyprgraphics* libhyprgraphics* hyprwayland-scanner hyprland-protocols hyprland-qt-support libhyprland-qt*
+Pin: release n=trixie-backports
+Pin-Priority: 990

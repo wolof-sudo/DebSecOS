@@ -1,0 +1,52 @@
+name: iso
+
+# Builds a bootable DebSecOS live ISO (with installer) and offers it as a download artifact.
+# Manual start: Actions → iso → Run workflow. Takes roughly 30–60 minutes.
+on:
+  workflow_dispatch:
+    inputs:
+      preload:
+        description: "Preload Parrot tools image and Bottles/Steam (adds several GB)"
+        type: boolean
+        default: false
+
+jobs:
+  iso:
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    steps:
+      - name: Free disk space (the chroot, squashfs and ISO need ~12 GB)
+        run: |
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL /usr/local/share/boost
+          df -h /
+      - uses: actions/checkout@v4
+      - name: Build packages and ISO in Debian 13
+        env:
+          DEBSECOS_PRELOAD_TOOLS: ${{ inputs.preload && '1' || '0' }}
+          DEBSECOS_PRELOAD_FLATPAKS: ${{ inputs.preload && '1' || '0' }}
+        run: |
+          set -o pipefail
+          docker run --rm --privileged -v "$PWD:/w" -w /w \
+            -e DEBSECOS_PRELOAD_TOOLS -e DEBSECOS_PRELOAD_FLATPAKS \
+            debian:trixie scripts/ci-iso.sh 2>&1 | tee build-iso.log
+          sudo chown -R "$(id -u):$(id -g)" out
+          cd out/iso
+          for f in *.iso; do mv "$f" "debsecos-$(date +%Y%m%d)-${GITHUB_SHA::7}-amd64.iso"; done
+          sha256sum ./*.iso > SHA256SUMS
+          ls -lh
+      - name: Upload ISO
+        uses: actions/upload-artifact@v4
+        with:
+          name: debsecos-iso
+          path: |
+            out/iso/*.iso
+            out/iso/SHA256SUMS
+          compression-level: 0
+          retention-days: 14
+      - name: Upload build log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: build-iso-log
+          path: build-iso.log
+          retention-days: 14

@@ -1,4 +1,21 @@
 # Everything else comes through the debsecos-desktop metapackage (config/packages.chroot)
+debsecos-desktop
+live-config
+live-config-systemd
+sudo
+dbus-user-session
+polkitd
+# graphics: Mesa (GPU and virtio-gpu in VMs), XWayland for X11 apps (Windows programs)
+libgl1-mesa-dri
+libegl-mesa0
+mesa-vulkan-drivers
+xwayland
+# VM guest helpers (harmless on real hardware: they start only inside a VM)
+spice-vdagent
+qemu-guest-agent
+# recommended by debsecos-exe-open (the image is built without Recommends)
+python3-pefile
+icoutils
 calamares
 calamares-settings-debian
 cryptsetup

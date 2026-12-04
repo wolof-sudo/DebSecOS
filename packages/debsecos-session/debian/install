@@ -1,3 +1,6 @@
 hypr/hyprland.conf /usr/share/debsecos/hypr/
 bin/debsecos-eco /usr/bin/
+bin/debsecos-session /usr/bin/
 wayland-sessions/debsecos.desktop /usr/share/wayland-sessions/
+skel/.config/hypr/user.conf /etc/skel/.config/hypr/
+greetd/config.toml /usr/share/debsecos/greetd/
