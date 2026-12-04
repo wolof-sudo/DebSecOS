@@ -78,7 +78,8 @@ AbstractButton {
         }
     }
 
-    ToolTip.visible: hovered || visualFocus
-    ToolTip.delay: visualFocus ? 0 : Theme.taskbarTooltipDelayMs
-    ToolTip.text: appName
+    ToolTip.visible: hovered || visualFocus || group.failed
+    ToolTip.delay: visualFocus || group.failed ? 0 : Theme.taskbarTooltipDelayMs
+    ToolTip.timeout: group.failed ? 3000 : -1
+    ToolTip.text: group.failed ? qsTr("Could not start") : appName
 }

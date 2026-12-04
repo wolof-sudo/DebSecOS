@@ -11,6 +11,7 @@ QtObject {
     property var screen
     property var urgentWindows: ({})     // Toplevel → true, set from Hyprland "urgent" events
     property var launching: ({})         // desktop id → true while starting (max 10 s)
+    property var failed: ({})            // desktop id → true when no window came within 10 s
 
     function keyFor(toplevel) {
         const e = DesktopEntries.heuristicLookup(toplevel.appId);
@@ -40,7 +41,8 @@ QtObject {
                 windows: wins,
                 active: wins.some(w => w.activated),
                 urgent: wins.some(w => model.urgentWindows[w] === true),
-                launching: model.launching[id] === true && wins.length === 0
+                launching: model.launching[id] === true && wins.length === 0,
+                failed: model.failed[id] === true && wins.length === 0
             };
         };
         const pinned = Settings.pins.map(id => make(id, true));
@@ -51,6 +53,7 @@ QtObject {
     function launch(group) {
         if (!group.entry) return;
         group.entry.execute();
+        if (failed[group.id]) { const f = Object.assign({}, failed); delete f[group.id]; failed = f; }
         const l = Object.assign({}, launching); l[group.id] = true; launching = l;
         launchTimer.restart();
     }
@@ -68,7 +71,15 @@ QtObject {
 
     property Timer launchTimer: Timer {
         interval: Theme.taskbarLaunchTimeoutMs
-        onTriggered: model.launching = ({})
+        onTriggered: {
+            const f = {};
+            for (const id in model.launching) {
+                const g = model.groups.all.find(x => x.id === id);
+                if (g && g.windows.length === 0) f[id] = true;
+            }
+            model.failed = f;
+            model.launching = ({});
+        }
     }
 
     property Connections hypr: Connections {

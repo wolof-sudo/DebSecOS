@@ -18,6 +18,7 @@ PanelWindow {
         anchors.fill: parent
         radius: height / 2
         wallpaper: bar.wallpaper
+        screenPos: Qt.point(Theme.space, Theme.space)
     }
 
     RowLayout {

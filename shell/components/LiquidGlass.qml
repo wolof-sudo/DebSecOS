@@ -8,6 +8,9 @@ Item {
     id: root
     property real radius: Theme.radiusCapsuleOuter
     property Item wallpaper            // Image of the current wallpaper, sized to the screen
+    // Position of this surface on the screen. Layer-shell windows do not know their global
+    // position, so the owner computes it from its anchors and margins.
+    property point screenPos: Qt.point(0, 0)
     property bool eco: Settings.eco
     readonly property bool glass: !eco && wallpaper !== null && Settings.glassAllowed
 
@@ -28,7 +31,7 @@ Item {
             hideSource: false
             live: false              // wallpaper is static: render once, not every frame
         }
-        readonly property point origin: root.wallpaper ? root.mapToItem(root.wallpaper, 0, 0) : Qt.point(0, 0)
+        readonly property point origin: root.screenPos
         property vector4d bounds: root.wallpaper
             ? Qt.vector4d(origin.x / root.wallpaper.width, origin.y / root.wallpaper.height,
                           root.width / root.wallpaper.width, root.height / root.wallpaper.height)

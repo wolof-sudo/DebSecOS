@@ -9,6 +9,7 @@ import "../components"
 PanelWindow {
     id: launcher
     visible: false
+    onVisibleChanged: Settings.openPopups += visible ? 1 : -1
     anchors { top: true; bottom: true; left: true; right: true }
     color: "transparent"
     WlrLayershell.layer: WlrLayer.Overlay

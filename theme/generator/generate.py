@@ -98,7 +98,7 @@ def gen_qml(t, c, variant):
     lines.append(f"    readonly property var easing: [{e[0]}, {e[1]}, {e[2]}, {e[3]}, 1, 1]")
     accents = {k: v[variant] for k, v in t.get("accents", {}).items() if not k.startswith("_")}
     lines.append("    readonly property var accents: " + json.dumps(accents))
-    for group in ("capsule", "bar", "taskbar"):
+    for group in ("capsule", "bar", "taskbar", "dock"):
         for k, v in t.get(group, {}).items():
             if k.startswith("_"):
                 continue

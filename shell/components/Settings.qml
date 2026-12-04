@@ -14,6 +14,10 @@ Singleton {
     // Rule 22: glass off in Eco mode and on battery below 20 %
     readonly property bool glassAllowed: !eco && !(onBattery && batteryPercent < 20)
 
+    // Number of open shell popups (launcher, control center, dock lists). The dock turns opaque
+    // while one is open, so never more than 3 glass surfaces are visible (rule 22, dock proposal).
+    property int openPopups: 0
+
     // User options – the only two the taskbar has (design 30a, rule 23)
     property alias taskbarEnabled: shellConfig.taskbarEnabled
     property alias autohide: shellConfig.autohide

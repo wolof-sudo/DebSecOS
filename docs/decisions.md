@@ -24,5 +24,6 @@
 - Wayland drag-and-drop from a layer-shell surface (capsule "Shelf") – needs a spike.
 - Accessibility of the Quickshell shell with Orca (Phase 3 test, release blocker).
 - Voice control candidate (Numen?) – evaluate.
-- Glass budget with the dock (rule 22: bar + capsule + dock + popup = 4) – design proposal pending.
+- Glass budget with the dock: built as the design proposes (dock is glass at rest, turns opaque while any popup is open → never more than 3). Alternative: dock always opaque. Owner to confirm.
+- Hover magnification in the dock: off; design offers one icon at 125 % as an optional on/off. Owner to decide.
 - Rule 6/13 vs. rule 20: text chips in the capsule stay (navigation), labels on buttons go. Owner to confirm.

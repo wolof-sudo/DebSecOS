@@ -1,65 +1,130 @@
-// Dock: floating island at the bottom centre (owner decision 2026-12-04, replaces design 30a).
-// Final sizes and the glass decision come from the design (taskbar-tokens.md); until then
-// it uses the taskbar tokens and stays FLAT (rule 22: bar + capsule + one popup are glass).
+// Dock: floating capsule at the bottom centre (owner decision 2026-12-04; design screens 37–40).
+// macOS is inspiration only: own shape (capsule from the handle line), ring state signal,
+// no magnification, no shelf, no trash. Autohide is on by default.
 import QtQuick
 import QtQuick.Controls
 import Quickshell
 import Quickshell.Wayland
-import Quickshell.Hyprland
 import "../components"
 
 PanelWindow {
     id: dock
     property Item wallpaper
+
     readonly property bool fullscreenHere: {
         const a = ToplevelManager.activeToplevel;
         return a !== null && a.fullscreen && a.screens.some(s => s.name === dock.screen.name);
     }
-    property bool hidden: Settings.autohide && !hover.hovered && !windowList.visible && !menu.visible && !keyboardActive
+    readonly property bool popupOpen: windowList.visible || menu.visible
+    readonly property bool anyUrgent: tasks.groups.all.some(g => g.urgent)
+
+    // shown = the dock is out; with autohide off it is always out
+    property bool shown: !Settings.autohide
     property bool keyboardActive: false
 
-    visible: Settings.taskbarEnabled && !fullscreenHere
+    visible: Settings.taskbarEnabled && !fullscreenHere          // fullscreen/game: dock, line and zone gone
     anchors { bottom: true; left: true; right: true }
-    implicitHeight: Theme.barHeight
+    implicitHeight: Theme.dockHeight + Theme.dockBottomGap * 2 + Theme.taskbarTooltipHeight
     color: "transparent"
-    exclusiveZone: Settings.autohide ? 0 : implicitHeight
+    exclusiveZone: Settings.autohide ? 0 : Theme.dockReserved
     WlrLayershell.namespace: "debsecos-dock"
     WlrLayershell.layer: WlrLayer.Top
     WlrLayershell.keyboardFocus: keyboardActive ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.None
-    // when hidden only a thin strip at the bottom edge reacts (reveal zone)
-    mask: Region { item: dock.hidden ? revealZone : island }
+    // input only where something is: the dock when out, else the 2 px reveal zone
+    mask: Region { item: dock.shown ? island : revealZone }
 
     TaskbarModel { id: tasks; screen: dock.screen }
 
+    onPopupOpenChanged: {
+        Settings.openPopups += popupOpen ? 1 : -1;
+        if (!popupOpen) hideTimer.restart();
+    }
+    Component.onDestruction: if (popupOpen) Settings.openPopups -= 1
+
+    // ---- autohide -------------------------------------------------------------
     Item {
         id: revealZone
         anchors { left: parent.left; right: parent.right; bottom: parent.bottom }
-        height: Theme.barRevealZone
+        height: Theme.dockRevealZone
+        HoverHandler { id: zoneHover; onHoveredChanged: hovered ? dwellTimer.restart() : dwellTimer.stop() }
     }
-    HoverHandler { id: hover }
+    Timer { id: dwellTimer; interval: Theme.dockRevealDwellMs; onTriggered: dock.shown = true }
+    Timer {
+        id: hideTimer
+        interval: Theme.dockHideDelayMs
+        onTriggered: if (Settings.autohide && !islandHover.hovered && !dock.popupOpen && !dock.keyboardActive) dock.shown = false
+    }
 
     GlobalShortcut {
-        name: "taskbar"     // Super+T (hyprland.conf)
-        onPressed: { dock.keyboardActive = true; row.children.length > 0 && pinnedRepeater.itemAt(0)?.forceActiveFocus(); }
+        name: "taskbar"     // Super+T: show the dock and focus the active app
+        onPressed: {
+            dock.shown = true;
+            dock.keyboardActive = true;
+            const all = tasks.groups.all;
+            const i = Math.max(0, all.findIndex(g => g.active));
+            buttonAt(i)?.forceActiveFocus();
+        }
+    }
+    function buttonAt(i) {
+        const p = tasks.groups.pinned.length;
+        return i < p ? pinnedRepeater.itemAt(i) : otherRepeater.itemAt(i - p);
     }
 
+    // Handle line: 64×4 capsule, 4 px above the edge; accent when an app needs attention.
     Rectangle {
-        id: island
-        anchors.horizontalCenter: parent.horizontalCenter
-        y: dock.hidden ? dock.height : (dock.height - height - Theme.barTopGap)
-        width: row.implicitWidth + Theme.taskbarPadding * 2
-        height: Theme.barIslandHeight
+        id: handle
+        visible: Settings.autohide && !dock.shown
+        width: Theme.dockHandleWidth
+        height: Theme.dockHandleHeight
         radius: height / 2
-        color: Theme.surface        // flat until the glass budget is decided (rule 22)
-        Behavior on y { enabled: !Settings.eco; NumberAnimation { duration: Theme.duration; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.easing } }
-        Behavior on width { enabled: !Settings.eco; NumberAnimation { duration: Theme.taskbarDurOpen; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.easing } }
+        anchors { horizontalCenter: parent.horizontalCenter; bottom: parent.bottom; bottomMargin: Theme.dockHandleGap }
+        color: dock.anyUrgent ? Theme.accent : Qt.rgba(Theme.text.r, Theme.text.g, Theme.text.b, Theme.dockHandleAlpha)
+        Accessible.ignored: true
+    }
+
+    // ---- the dock -------------------------------------------------------------
+    Item {
+        id: island
+        readonly property real fullWidth: row.implicitWidth + Theme.dockPadding * 2
+        anchors { horizontalCenter: parent.horizontalCenter; bottom: parent.bottom; bottomMargin: Theme.dockBottomGap }
+        // grows out of the handle line: first wider, then taller (design 37, motion "Keim")
+        width: dock.shown ? fullWidth : Theme.dockHandleWidth
+        height: dock.shown ? Theme.dockHeight : Theme.dockHandleHeight
+        opacity: dock.shown || !Settings.autohide ? 1 : 0
+        HoverHandler { id: islandHover; onHoveredChanged: hovered ? hideTimer.stop() : hideTimer.restart() }
+
+        Behavior on width { enabled: !Settings.eco; NumberAnimation { duration: Theme.dockShowWidthMs; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.easing } }
+        Behavior on height {
+            enabled: !Settings.eco
+            SequentialAnimation {
+                PauseAnimation { duration: dock.shown ? Theme.dockShowHeightDelayMs : 0 }
+                NumberAnimation { duration: dock.shown ? Theme.dockShowHeightMs : Theme.dockHideMs; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.easing }
+            }
+        }
+
+        // Material: lens at rest; opaque while any popup is open (≤ 3 glass surfaces, rule 22).
+        LiquidGlass {
+            anchors.fill: parent
+            radius: height / 2
+            wallpaper: dock.wallpaper
+            screenPos: Qt.point((dock.screen.width - island.width) / 2, dock.screen.height - Theme.dockBottomGap - island.height)
+            eco: Settings.eco || Settings.openPopups > 0
+        }
 
         Accessible.role: Accessible.ToolBar
-        Accessible.name: qsTr("Taskbar")
+        Accessible.name: qsTr("Dock")
 
         Row {
             id: row
             anchors.centerIn: parent
+            opacity: dock.shown ? 1 : 0
+            Behavior on opacity {
+                enabled: !Settings.eco
+                SequentialAnimation {
+                    PauseAnimation { duration: dock.shown ? Theme.dockShowIconsDelayMs : 0 }
+                    NumberAnimation { duration: dock.shown ? Theme.dockShowIconsMs : Theme.dockHideIconsMs }
+                }
+            }
             LayoutMirroring.enabled: Qt.application.layoutDirection === Qt.RightToLeft
             LayoutMirroring.childrenInherit: true
 
@@ -76,12 +141,7 @@ PanelWindow {
                         position: index + 1; total: tasks.groups.all.length
                         onShowWindows: windowList.openFor(this, modelData)
                         onShowMenu: menu.openFor(this, modelData)
-                        Keys.onPressed: event => {
-                            if (event.modifiers & Qt.AltModifier && (event.key === Qt.Key_Left || event.key === Qt.Key_Right)) {
-                                Settings.movePin(modelData.id, event.key === Qt.Key_Right ? 1 : -1);
-                                event.accepted = true;
-                            }
-                        }
+                        Keys.onPressed: event => dock.navigate(event, index, modelData)
                     }
                 }
             }
@@ -90,6 +150,7 @@ PanelWindow {
                 Accessible.role: Accessible.Grouping
                 Accessible.name: qsTr("Other open apps")
                 Repeater {
+                    id: otherRepeater
                     model: tasks.groups.others
                     delegate: AppButton {
                         required property var modelData
@@ -98,32 +159,49 @@ PanelWindow {
                         position: tasks.groups.pinned.length + index + 1; total: tasks.groups.all.length
                         onShowWindows: windowList.openFor(this, modelData)
                         onShowMenu: menu.openFor(this, modelData)
+                        Keys.onPressed: event => dock.navigate(event, tasks.groups.pinned.length + index, modelData)
                     }
                 }
             }
         }
-        Keys.onEscapePressed: dock.keyboardActive = false
     }
 
-    // Window list: app with several windows. Titles are text because they are content (rule 20).
+    // Arrows (mirrored for RTL), Home/End, Alt+arrow moves a pin, Esc leaves.
+    function navigate(event, i, group) {
+        const n = tasks.groups.all.length;
+        const rtl = Qt.application.layoutDirection === Qt.RightToLeft;
+        const next = rtl ? Qt.Key_Left : Qt.Key_Right, prev = rtl ? Qt.Key_Right : Qt.Key_Left;
+        if ((event.modifiers & Qt.AltModifier) && group.pinned && (event.key === next || event.key === prev)) {
+            Settings.movePin(group.id, event.key === next ? 1 : -1);
+        } else if (event.key === next) buttonAt((i + 1) % n)?.forceActiveFocus();
+        else if (event.key === prev) buttonAt((i - 1 + n) % n)?.forceActiveFocus();
+        else if (event.key === Qt.Key_Home) buttonAt(0)?.forceActiveFocus();
+        else if (event.key === Qt.Key_End) buttonAt(n - 1)?.forceActiveFocus();
+        else if (event.key === Qt.Key_Escape) { dock.keyboardActive = false; hideTimer.restart(); }
+        else return;
+        event.accepted = true;
+    }
+
+    // ---- window list (titles are content, rule 20) ----------------------------
     PopupWindow {
         id: windowList
         property var group: null
         anchor.window: dock
         anchor.edges: Edges.Top
         anchor.gravity: Edges.Top
+        anchor.margins.top: -Theme.dockPopupGap
         implicitWidth: Theme.taskbarListWidth
         implicitHeight: Math.min(group ? group.windows.length : 0, Theme.taskbarListMaxRows) * Theme.taskbarListRow + Theme.space * 2
         color: "transparent"
-        function openFor(item, g) {
-            group = g;
-            anchor.item = item;
-            visible = true;
-        }
+        function openFor(item, g) { group = g; anchor.item = item; visible = true; }
         Rectangle {
             anchors.fill: parent
             radius: Theme.taskbarPopupRadius
             color: Theme.surfaceRaised
+            // grows out of the icon: scale .96 → 1 + fade, 200 ms
+            scale: windowList.visible ? 1 : 0.96
+            transformOrigin: Item.Bottom
+            Behavior on scale { enabled: !Settings.eco; NumberAnimation { duration: Theme.taskbarDurOpen; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.easing } }
             ListView {
                 anchors.fill: parent
                 anchors.margins: Theme.space
@@ -143,13 +221,14 @@ PanelWindow {
         }
     }
 
-    // Context menu: text allowed in menus (design proposal accepted for menus).
+    // ---- context menu (text allowed in menus) ---------------------------------
     PopupWindow {
         id: menu
         property var group: null
         anchor.window: dock
         anchor.edges: Edges.Top
         anchor.gravity: Edges.Top
+        anchor.margins.top: -Theme.dockPopupGap
         implicitWidth: Theme.taskbarMenuWidth
         implicitHeight: menuColumn.implicitHeight + Theme.space * 2
         color: "transparent"
@@ -164,18 +243,18 @@ PanelWindow {
                 anchors.margins: Theme.space
                 MenuItem {
                     width: parent.width; height: Theme.taskbarMenuRow
-                    text: menu.group && menu.group.pinned ? qsTr("Unpin") : qsTr("Pin")
-                    onClicked: { menu.group.pinned ? Settings.unpin(menu.group.id) : Settings.pin(menu.group.id); menu.visible = false; }
-                }
-                MenuItem {
-                    width: parent.width; height: Theme.taskbarMenuRow
                     text: qsTr("New window")
                     onClicked: { tasks.newWindow(menu.group); menu.visible = false; }
                 }
                 MenuItem {
                     width: parent.width; height: Theme.taskbarMenuRow
-                    visible: menu.group && menu.group.windows.length > 0
-                    text: qsTr("Close all")
+                    text: menu.group && menu.group.pinned ? qsTr("Unpin from dock") : qsTr("Pin to dock")
+                    onClicked: { menu.group.pinned ? Settings.unpin(menu.group.id) : Settings.pin(menu.group.id); menu.visible = false; }
+                }
+                MenuItem {
+                    width: parent.width; height: Theme.taskbarMenuRow
+                    visible: menu.group !== null && menu.group.windows.length > 0
+                    text: menu.group ? qsTr("Close %n window(s)", "", menu.group.windows.length) : ""
                     onClicked: { tasks.closeAll(menu.group); menu.visible = false; }
                 }
             }

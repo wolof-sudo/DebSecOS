@@ -53,6 +53,7 @@ PanelWindow {
             anchors.fill: parent
             radius: win.open ? Theme.radiusCapsuleOuter : height / 2
             wallpaper: win.wallpaper
+            screenPos: Qt.point((win.screen.width - pill.width) / 2, win.margins.top)
         }
 
         Row {
