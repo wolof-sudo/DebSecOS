@@ -49,9 +49,10 @@ PanelWindow {
         id: revealZone
         anchors { left: parent.left; right: parent.right; bottom: parent.bottom }
         height: Theme.dockRevealZone
-        HoverHandler { id: zoneHover; onHoveredChanged: hovered ? dwellTimer.restart() : dwellTimer.stop() }
+        HoverHandler { id: zoneHover; onHoveredChanged: { console.info("dock: reveal zone hovered", hovered); hovered ? dwellTimer.restart() : dwellTimer.stop(); } }
     }
-    Timer { id: dwellTimer; interval: Theme.dockRevealDwellMs; onTriggered: dock.shown = true }
+    Timer { id: dwellTimer; interval: Theme.dockRevealDwellMs; onTriggered: { console.info("dock: reveal"); dock.shown = true; } }
+    onShownChanged: console.info("dock: shown", shown)
     Timer {
         id: hideTimer
         interval: Theme.dockHideDelayMs

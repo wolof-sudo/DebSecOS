@@ -61,7 +61,8 @@ jobs:
           grep -iE "\[ERR|\[CRIT|\[WARN" video/guest/session.log 2>/dev/null | head -n 60 || true
           head -n 120 video/guest/hyprlandCrashReport*.txt 2>/dev/null || true
           grep -iE "config error|error in|invalid" video/guest/session.log 2>/dev/null | head -n 30 || true
-          tail -n 80 video/guest/quickshell.log 2>/dev/null || true
+          grep -v "ServerNotFoundError\|Could not load icon" video/guest/quickshell.log 2>/dev/null | tail -n 80 || true
+          echo "== mirror"; tail -n 30 video/guest/mirror.log 2>/dev/null || true
       - name: Upload video
         if: always()
         uses: actions/upload-artifact@v4
