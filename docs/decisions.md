@@ -15,6 +15,8 @@
 | D11 | Owner's Do's and Don'ts list is binding (docs/requirements.md) | Owner decision 2026-12-03 | decided |
 | D12 | Taskbar is a dock at the bottom centre (owner rejected the top-bar island 30a because it clashes with the capsule). Own ring state signal, no magnification by default | Owner decision 2026-12-04 | decided |
 | D13 | Security v1 per owner's research (docs/security.md): mandatory LUKS2 + TPM2/recovery key, Secure Boot, silent security updates, Btrfs+snapper, Flatpak, portals + screenshare indicator, Parrot tools in a rootless container, nftables default deny, security panel | Owner decision 2026-12-04 | decided |
+| D14 | Glass budget with the dock: dock is glass at rest and turns opaque while any popup is open (never more than 3 lenses); written into rule 22 | Owner confirmed 2026-12-04 | decided |
+| D15 | Dock hover magnification is a setting (on/off, default off): only the icon under the pointer grows to 125 %, 200 ms; off in Eco and with reduced motion; written into rule 23 | Owner confirmed 2026-12-04 | decided |
 
 ## Open
 
@@ -24,6 +26,4 @@
 - Wayland drag-and-drop from a layer-shell surface (capsule "Shelf") – needs a spike.
 - Accessibility of the Quickshell shell with Orca (Phase 3 test, release blocker).
 - Voice control candidate (Numen?) – evaluate.
-- Glass budget with the dock: built as the design proposes (dock is glass at rest, turns opaque while any popup is open → never more than 3). Alternative: dock always opaque. Owner to confirm.
-- Hover magnification in the dock: off; design offers one icon at 125 % as an optional on/off. Owner to decide.
 - Rule 6/13 vs. rule 20: text chips in the capsule stay (navigation), labels on buttons go. Owner to confirm.
