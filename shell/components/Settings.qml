@@ -52,7 +52,7 @@ Singleton {
         JsonAdapter {
             id: shellConfig
             property bool taskbarEnabled: true
-            property bool autohide: false
+            property bool autohide: true      // owner: dock hides by default
             // desktop entry ids, in order
             property list<string> pins: ["firefox-esr", "thunar", "foot", "debsecos-mirror"]
         }
