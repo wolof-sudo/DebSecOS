@@ -11,7 +11,12 @@ log() { echo "$(date +%T) $*" >> "$out/demo.log"; }
 mark() { printf '%s\n' "$*" > /dev/ttyS0 2>/dev/null; log "$*"; }
 n=0
 step() { n=$((n + 1)); mark "DEMO-STEP $*"; }
-shot() { grim "$out/shots/$(printf %02d "$n")-${1:-a}.png" 2>> "$out/demo.log" || true; }
+# screenshot + which shell surfaces (layer namespaces) and windows are on screen right now
+shot() {
+    grim "$out/shots/$(printf %02d "$n")-${1:-a}.png" 2>> "$out/demo.log" || true
+    log "  layers: $(hyprctl layers -j | jq -r '[.. | .namespace? // empty] | unique | join(" ")')"
+    log "  windows: $(hyprctl clients -j | jq -r '[.[].class] | join(" ")')"
+}
 ipc() { quickshell ipc -p "$shelldir" call "$@" >> "$out/demo.log" 2>&1; }
 
 # pointer: smooth moves with hyprctl, clicks with ydotool

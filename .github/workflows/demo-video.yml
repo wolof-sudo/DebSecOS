@@ -29,6 +29,13 @@ jobs:
           sudo apt-get install -y -q --no-install-recommends qemu-system-x86 qemu-system-gui qemu-utils xvfb ffmpeg genisoimage bc fonts-dejavu-core fontconfig
       - name: Boot VM, run the demo, record
         run: scripts/demo/run-vm.sh out/debs video
+      - name: Show the end of the VM log
+        if: always()
+        run: |
+          tail -n 150 video/serial.log || true
+          cat video/guest/demo.log 2>/dev/null || true
+          tail -n 80 video/guest/quickshell.log 2>/dev/null || true
+          grep -iE "error|warn|fail" video/guest/hyprland.log 2>/dev/null | tail -n 40 || true
       - name: Upload video
         if: always()
         uses: actions/upload-artifact@v4
