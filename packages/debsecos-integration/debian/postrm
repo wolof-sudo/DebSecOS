@@ -1,0 +1,7 @@
+#!/bin/sh
+set -e
+if [ "$1" = remove ] || [ "$1" = abort-install ] || [ "$1" = disappear ]; then
+    dpkg-divert --package debsecos-integration --remove --rename \
+        --divert /etc/xdg/Thunar/uca.xml.thunar /etc/xdg/Thunar/uca.xml
+fi
+#DEBHELPER#

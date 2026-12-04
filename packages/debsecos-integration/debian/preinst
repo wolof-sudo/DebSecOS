@@ -1,0 +1,9 @@
+#!/bin/sh
+set -e
+# Thunar ships its own default custom actions in this file; ours replace them (Inspect,
+# Remove metadata, Lock in vault). Divert the original instead of overwriting it.
+if [ "$1" = install ] || [ "$1" = upgrade ]; then
+    dpkg-divert --package debsecos-integration --add --rename \
+        --divert /etc/xdg/Thunar/uca.xml.thunar /etc/xdg/Thunar/uca.xml
+fi
+#DEBHELPER#
