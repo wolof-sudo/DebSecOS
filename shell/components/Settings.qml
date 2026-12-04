@@ -10,9 +10,9 @@ Singleton {
     id: root
     property bool eco: false
     property int batteryPercent: 100
-    property bool onBattery: false
+    property bool batteryPowered: false
     // Rule 22: glass off in Eco mode and on battery below 20 %
-    readonly property bool glassAllowed: !eco && !(onBattery && batteryPercent < 20)
+    readonly property bool glassAllowed: !eco && !(batteryPowered && batteryPercent < 20)
 
     // Number of open shell popups (launcher, control center, dock lists). The dock turns opaque
     // while one is open, so never more than 3 glass surfaces are visible (rule 22, dock proposal).
