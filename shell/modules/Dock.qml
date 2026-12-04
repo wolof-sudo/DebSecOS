@@ -54,7 +54,10 @@ PanelWindow {
             anchors.fill: parent
             hoverEnabled: true
             acceptedButtons: Qt.NoButton
-            onContainsMouseChanged: containsMouse ? dwellTimer.restart() : dwellTimer.stop()
+            onContainsMouseChanged: {
+                console.info("dock: edge zone", containsMouse);
+                containsMouse ? dwellTimer.restart() : dwellTimer.stop();
+            }
         }
     }
     Timer { id: dwellTimer; interval: Theme.dockRevealDwellMs; onTriggered: dock.shown = true }

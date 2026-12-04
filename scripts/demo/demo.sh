@@ -51,6 +51,9 @@ pin_x() { echo $((W / 2 - (4 * 40 + other * 40 + (other > 0 ? 24 : 0)) / 2 + 20 
 other_x() { echo $((W / 2 - (4 * 40 + other * 40 + 24) / 2 + 4 * 40 + 24 + 20 + $1 * 40)); }
 other=0
 reveal() { glide $((W / 2)) $((H - 1)); sleep 0.6; glide $((W / 2 + 4)) $((H - 10)); sleep 0.8; glide $((W / 2)) "$dock_y"; sleep 0.5; }
+# Hover at the edge does not reveal the dock in the VM yet (open bug), so steps that need the
+# dock open it with Super+T, like a keyboard user would.
+open_dock() { hyprctl dispatch global quickshell:taskbar > /dev/null; sleep 1; }
 
 mark "DEMO-START"
 sleep 1
@@ -63,14 +66,14 @@ ipc capsule status 3; sleep 2; shot
 glide $((W / 2)) 70; sleep 0.5; click; sleep 2.5; shot open
 click; sleep 1.5; ipc capsule status ""; sleep 1
 
-step "Dock grows out of the handle line (autohide)"
+step "Dock: hidden behind the handle line; Super+T grows it out"
 glide $((W / 2)) $((H - 60)); sleep 1; shot handle
-reveal; shot
+reveal; open_dock; shot
 for i in 0 1 2 3; do glide "$(pin_x $i)" "$dock_y"; sleep 1.2; done
 shot tooltip
 
 step "Dock hides again"
-glide $((W / 2)) $((H / 2)); sleep 2.5; shot
+key Escape; glide $((W / 2)) $((H / 2)); sleep 2.5; shot
 
 step "Launcher (Super+Space): search and start"
 hyprctl dispatch global quickshell:launcher > /dev/null; sleep 1.2; shot
@@ -82,8 +85,8 @@ hyprctl dispatch global quickshell:launcher > /dev/null; sleep 1
 typeit "file man"; sleep 1.2; key Return; sleep 4; shot
 hyprctl dispatch exec foot > /dev/null; sleep 3
 
-step "Dock with open apps: state rings"
-reveal; shot
+step "Dock with open apps (opened with Super+T)"
+open_dock; shot
 for i in 0 1 2 3; do glide "$(pin_x $i)" "$dock_y"; sleep 0.8; done
 
 step "Window list: app with two windows"
@@ -91,7 +94,7 @@ glide "$(pin_x 2)" "$dock_y"; sleep 0.5; click; sleep 2; shot
 key Escape; sleep 0.5; glide $((W / 2)) $((H / 2 - 100)); click; sleep 1.5
 
 step "Context menu (right click)"
-reveal
+open_dock
 glide "$(pin_x 1)" "$dock_y"; sleep 0.5; rclick; sleep 2; shot
 key Escape; sleep 0.5; glide $((W / 2)) $((H / 2 - 100)); click; sleep 1.5
 
@@ -131,11 +134,11 @@ hyprctl dispatch fullscreen > /dev/null; sleep 2.5; shot
 hyprctl dispatch fullscreen > /dev/null; sleep 1.5
 
 step "Eco mode: glass, blur and animations off"
-debsecos-eco on; sleep 1; reveal; sleep 1.5; shot
+debsecos-eco on; sleep 1; open_dock; sleep 1.5; shot; key Escape
 glide $((W / 2)) $((H / 2)); sleep 2; debsecos-eco off; sleep 2
 
 step "Firefox from the dock"
-reveal; glide "$(pin_x 0)" "$dock_y"; sleep 0.5; click; sleep 10; shot
+open_dock; glide "$(pin_x 0)" "$dock_y"; sleep 0.5; click; sleep 10; shot
 
 mark "DEMO-END"
 hyprctl clients -j > "$out/clients.json"
