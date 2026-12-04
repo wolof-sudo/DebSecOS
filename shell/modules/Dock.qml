@@ -1,6 +1,6 @@
 // Dock: floating capsule at the bottom centre (owner decision 2026-12-04; design screens 37–40).
 // macOS is inspiration only: own shape (capsule from the handle line), ring state signal,
-// no magnification, no shelf, no trash. Autohide is on by default.
+// no shelf, no trash; hover magnification only as a setting (D15, default off). Autohide is on by default.
 import QtQuick
 import QtQuick.Controls
 import Quickshell
