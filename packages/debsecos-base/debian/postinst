@@ -3,9 +3,17 @@ set -e
 if [ "$1" = configure ]; then
     # tmpfs /tmp (Trixie default is already tmp.mount; make sure it is enabled)
     systemctl enable tmp.mount >/dev/null 2>&1 || true
-    # apply presets once on first install so services listed there stay off
+    # zram swap: zstd, half of RAM (zram-tools owns /etc/default/zramswap, so edit, don't ship it)
+    if [ -f /etc/default/zramswap ]; then
+        sed -i -e 's/^#\?ALGO=.*/ALGO=zstd/' -e 's/^#\?PERCENT=.*/PERCENT=50/' \
+               -e 's/^#\?PRIORITY=.*/PRIORITY=100/' /etc/default/zramswap
+    fi
+    # On first install, switch off exactly the services our preset lists (principle 2).
+    # Not "preset-all": a global preset run could also switch off things nobody listed.
     if [ -z "$2" ]; then
-        systemctl preset-all --preset-mode=disable-only >/dev/null 2>&1 || true
+        sed -n 's/^disable //p' /usr/lib/systemd/system-preset/50-debsecos.preset | while read -r unit; do
+            systemctl disable "$unit" >/dev/null 2>&1 || true
+        done
     fi
 fi
 #DEBHELPER#

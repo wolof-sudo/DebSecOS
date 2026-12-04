@@ -2,6 +2,6 @@
 # (debsecos-toolbox). Only the Hyprland stack comes from backports.
 
 # Hyprland stack from backports
-Package: hyprland* quickshell* xdg-desktop-portal-hyprland aquamarine* libhyprland* hyprutils* hyprlang* hyprcursor* hyprgraphics* hyprwayland-scanner
+Package: hyprland* quickshell* xdg-desktop-portal-hyprland aquamarine* libaquamarine* libhyprland* hyprutils* libhyprutils* hyprlang* libhyprlang* hyprcursor* libhyprcursor* hyprgraphics* libhyprgraphics* hyprwayland-scanner hyprland-protocols hyprland-qt-support libhyprland-qt* libxkbcommon* libinput* libwayland* wayland-protocols libdrm* libseat* libdisplay-info* libcpptrace* libtomlplusplus* libpugixml*
 Pin: release n=trixie-backports
 Pin-Priority: 500

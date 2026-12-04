@@ -1,5 +1,4 @@
 etc/apt/preferences.d/debsecos-pinning /etc/apt/preferences.d/
-etc/default/zramswap /etc/default/
 etc/systemd/journald.conf.d/50-debsecos.conf /etc/systemd/journald.conf.d/
 etc/sysctl.d/50-debsecos.conf /etc/sysctl.d/
 lib/systemd/system-preset/50-debsecos.preset /usr/lib/systemd/system-preset/
