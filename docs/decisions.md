@@ -17,6 +17,7 @@
 | D13 | Security v1 per owner's research (docs/security.md): mandatory LUKS2 + TPM2/recovery key, Secure Boot, silent security updates, Btrfs+snapper, Flatpak, portals + screenshare indicator, Parrot tools in a rootless container, nftables default deny, security panel | Owner decision 2026-12-04 | decided |
 | D14 | Glass budget with the dock: dock is glass at rest and turns opaque while any popup is open (never more than 3 lenses); written into rule 22 | Owner confirmed 2026-12-04 | decided |
 | D15 | Dock hover magnification is a setting (on/off, default off): only the icon under the pointer grows to 125 %, 200 ms; off in Eco and with reduced motion; written into rule 23 | Owner confirmed 2026-12-04 | decided |
+| D16 | Windows programs open like any other app: `.exe/.msi` handler → one Bottles (Flatpak) bottle per program, one confirmation per new file, silent installers where possible, own launcher entries; no system Wine, no binfmt_misc; Steam (Proton) for games (docs/windows-apps.md) | Owner request 2026-12-04, based on research | decided |
 
 ## Open
 
