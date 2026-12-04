@@ -15,6 +15,7 @@ fail() { echo "DEMO-FAIL $*" > /dev/ttyS1; collect; poweroff; exit 1; }
 collect() {
     journalctl -b --no-pager > "$out/journal.txt" 2>&1 || true
     find /run/user/1000/hypr /tmp/hypr -name '*.log' -exec cp {} "$out/" \; 2>/dev/null || true
+    cp /home/demo/.cache/hyprland/hyprlandCrashReport*.txt "$out/" 2>/dev/null || true
     ls -la /run/user/1000 /dev/dri > "$out/env.txt" 2>&1 || true
     loginctl list-sessions >> "$out/env.txt" 2>&1 || true
     pgrep -a -u demo >> "$out/env.txt" 2>&1 || true
@@ -49,7 +50,7 @@ ecosystem {
 }
 exec-once = /opt/demo/demo.sh
 CONF
-chown demo:demo /home/demo/.config/hypr/user.conf
+chown -R demo:demo /home/demo/.config
 install -d /opt/demo && install -m 755 "$seed/demo.sh" /opt/demo/demo.sh
 
 # virtual pointer for clicks (uinput needs root)

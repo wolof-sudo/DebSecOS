@@ -44,7 +44,7 @@ serial=$out/serial.log
 : > "$serial"
 qemu-system-x86_64 -enable-kvm -cpu host -smp "$(nproc)" -m 8G \
     -drive file="$img",if=virtio -drive file="$work/seed.iso",media=cdrom \
-    -device virtio-gpu-pci,xres="$W",yres="$H" -display sdl,show-cursor=off \
+    -vga none -device virtio-gpu-pci,xres="$W",yres="$H" -display sdl,show-cursor=off \
     -device virtio-keyboard-pci -device virtio-tablet-pci \
     -nic user,model=virtio-net-pci \
     -virtfs local,path="$out/guest",mount_tag=out,security_model=mapped-xattr \
