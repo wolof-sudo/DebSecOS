@@ -6,7 +6,7 @@ name: demo-video
 on:
   workflow_dispatch:
   push:
-    branches: [claude/project-thread-uqiaz7]
+    branches: ['claude/**']
     paths: [scripts/demo/**, shell/**, packages/debsecos-session/**, theme/**, .github/workflows/demo-video.yml]
 
 concurrency:
