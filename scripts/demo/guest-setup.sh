@@ -34,7 +34,7 @@ debs=$(ls /opt/debs/debsecos-{theme,shell,session,mirror,integration}_*.deb)
 apt-get install -y --no-install-recommends $debs \
     libgl1-mesa-dri libegl-mesa0 mesa-vulkan-drivers xwayland dbus-user-session polkitd \
     firefox-esr adwaita-icon-theme hicolor-icon-theme \
-    ydotool wtype grim jq || fail "apt install"
+    wtype grim jq || fail "apt install"
 apt-get install -y --no-install-recommends hyprland-guiutils || true   # else Hyprland shows a warning
 dpkg -l hyprland quickshell | tail -n 2
 
@@ -54,18 +54,6 @@ exec-once = /opt/demo/demo.sh
 CONF
 chown -R demo:demo /home/demo/.config
 install -d /opt/demo && install -m 755 "$seed/demo.sh" /opt/demo/demo.sh
-
-# virtual pointer for clicks (uinput needs root)
-cat > /etc/systemd/system/ydotoold.service <<'UNIT'
-[Unit]
-Description=ydotool daemon (demo VM)
-[Service]
-ExecStart=/usr/bin/ydotoold --socket-path=/tmp/.ydotool_socket --socket-perm=0666
-[Install]
-WantedBy=multi-user.target
-UNIT
-systemctl daemon-reload
-systemctl enable --now ydotoold
 
 # straight into the DebSecOS session, as the live ISO would
 cat > /etc/greetd/config.toml <<'TOML'

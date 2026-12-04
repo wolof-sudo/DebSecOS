@@ -26,11 +26,13 @@ PanelWindow {
     Item {
         id: pill
         anchors.horizontalCenter: parent.horizontalCenter
-        width: win.open ? Theme.capsuleWidthOpen : Theme.capsuleWidthClosed
+        // width and height both come from the state, so the transitions can animate them
+        // (a plain binding on width was overwritten by the animation: open stayed narrow)
+        width: Theme.capsuleWidthClosed
         height: Theme.capsuleHeight
         states: State {
             name: "open"; when: win.open
-            PropertyChanges { pill.height: Theme.capsuleHeightOpen }
+            PropertyChanges { pill.width: Theme.capsuleWidthOpen; pill.height: Theme.capsuleHeightOpen }
         }
         // wider first, then taller (rule 12)
         transitions: [

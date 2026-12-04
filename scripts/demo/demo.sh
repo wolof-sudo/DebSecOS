@@ -1,14 +1,13 @@
 #!/bin/bash
 # DebSecOS demo run (started by Hyprland exec-once in the demo VM, as user "demo").
-# Opens and drives every surface the shell has, with the real mouse (ydotool + hyprctl
-# movecursor) and keyboard (wtype). Each step is announced on the serial port
+# Opens and drives every surface the shell has, with a real pointer (QEMU tablet, driven by the host
+# over the serial port) and keyboard (wtype). Each step is announced on the serial port
 # ("DEMO-STEP <text>"); the host records the screen and turns the steps into captions.
 set -u
 out=/srv/out
 shelldir=/usr/share/debsecos/shell
-export YDOTOOL_SOCKET=/tmp/.ydotool_socket
 log() { echo "$(date +%T) $*" >> "$out/demo.log"; }
-mark() { printf '%s\n' "$*" > /dev/ttyS1 2>/dev/null; log "$*"; }
+mark() { printf '%s\n' "$*" > /dev/ttyS1 2>/dev/null; case "$1" in DEMO-MOVE*) ;; *) log "$*" ;; esac; }
 n=0
 step() { n=$((n + 1)); mark "DEMO-STEP $*"; }
 # screenshot + which shell surfaces (layer namespaces) and windows are on screen right now
@@ -19,20 +18,19 @@ shot() {
 }
 ipc() { quickshell ipc -p "$shelldir" call "$@" >> "$out/demo.log" 2>&1; }
 
-# pointer: smooth moves with hyprctl, clicks with ydotool
+# pointer: the host moves QEMU's virtual tablet (a real input device for Hyprland), asked for
+# over the serial port; keyboard: wtype
 cx=0; cy=0
 glide() {
     local tx=$1 ty=$2 i
     for i in 1 2 3 4 5 6 7 8 9 10 11 12; do
-        hyprctl dispatch movecursor $((cx + (tx - cx) * i / 12)) $((cy + (ty - cy) * i / 12)) > /dev/null
-        sleep 0.03
+        mark "DEMO-MOVE $((cx + (tx - cx) * i / 12)) $((cy + (ty - cy) * i / 12))"
+        sleep 0.04
     done
     cx=$tx; cy=$ty
-    # movecursor only warps; a real relative motion makes Hyprland send hover events
-    ydotool mousemove -x 1 -y 0 >/dev/null 2>&1; ydotool mousemove -x -1 -y 0 >/dev/null 2>&1
 }
-click() { ydotool click 0xC0 >> "$out/demo.log" 2>&1; }
-rclick() { ydotool click 0xC1 >> "$out/demo.log" 2>&1; }
+click() { mark "DEMO-CLICK left"; sleep 0.2; }
+rclick() { mark "DEMO-CLICK right"; sleep 0.2; }
 key() { wtype -k "$1"; }
 typeit() { wtype -d 90 "$1"; }
 
@@ -44,7 +42,7 @@ hyprctl monitors -j > "$out/monitors.json"
 hyprctl configerrors >> "$out/demo.log" 2>&1
 W=$(jq '.[0].width' "$out/monitors.json"); H=$(jq '.[0].height' "$out/monitors.json")
 [ "$W" -gt 0 ] 2>/dev/null || { W=1440; H=900; }
-cx=$((W / 2)); cy=$((H / 2)); hyprctl dispatch movecursor $cx $cy > /dev/null
+cx=$((W / 2)); cy=$((H / 2)); mark "DEMO-MOVE $cx $cy"
 sleep 3
 
 # Dock geometry from the tokens: slot 40, padding 8, height 56, bottom gap 8, 4 pins, group gap 24
@@ -81,7 +79,7 @@ key Return; sleep 3
 
 step "Launcher: file manager"
 hyprctl dispatch global quickshell:launcher > /dev/null; sleep 1
-typeit "thunar"; sleep 1.2; key Return; sleep 4; shot
+typeit "file man"; sleep 1.2; key Return; sleep 4; shot
 hyprctl dispatch exec foot > /dev/null; sleep 3
 
 step "Dock with open apps: state rings"
