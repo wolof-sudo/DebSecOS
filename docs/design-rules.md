@@ -8,11 +8,11 @@ Binding for the shell, every module, the theme and the Android Mirror app. Value
 
 1. **Type:** Inter for UI, JetBrains Mono for code/terminal. Max 3 sizes per surface (12/14/20 px). Tabular figures in bar and stats.
 2. **Grid:** all spacing in steps of 8 px.
-3. **Corners:** 14 px for windows, popups and cards; fully rounded (capsule) for bar items and buttons.
+3. **Corners:** 24 px for windows, popups and cards; everything inside follows rule 24. Fully rounded (capsule) only for free-standing controls: bar islands, capsule, dock, tooltips, chips, switches, round icon buttons.
 4. **Color:** one dark and one light palette, neutral, exactly ONE accent color.
 5. **Material:** the glass material (see rule 22) only on bar, launcher, popups and the capsule. Working windows stay opaque.
 6. **Restraint:** no borders where spacing works; no shadow overkill. *(Changed by rule 20: the former "no icons where text is clearer" now applies only to content, not to buttons.)*
-7. **Icons:** one consistent line-icon family (Phosphor/Lucide style), own stroke width, accent color for the active state.
+7. **Icons:** one consistent line-icon family (Phosphor/Lucide style) on a 16 px grid, visible stroke always 1.6 px (16 px icon: 1.6; 20 px dock icon: 1.28; 24 px: 1.07 in a 16 viewBox), accent color for the active state.
 8. **Windows:** no classic title-bar buttons; actions via context menu / gestures.
 9. **Motion:** one easing curve for everything, 150–250 ms, elements grow out of their trigger.
 10. **Eco mode:** same UI without blur, glass, shadows, animation – must still look premium.
@@ -32,9 +32,10 @@ Binding for the shell, every module, the theme and the Android Mirror app. Value
 18. Translatable layout: no text in images or icons; labels, chips, buttons and capsule tolerate ~30 % longer words (German stress test); locale-aware date/time/number placeholders; mirrorable for RTL.
 19. Control center has a "Language" row with a hint that more languages come as language packs.
 
-## Minimal (20–22)
+## Minimal (20–24)
 
 20. **No labels under or next to buttons.** A button is an icon. Its name appears as a tooltip after 500 ms hover / long press and is always set as the accessible name (screen readers). Text stays only where it *is* the content: titles, values, file names, messages, settings rows.
 21. **Debloat:** one app per job, nothing preinstalled that is not used daily; no welcome tours, no tip popups, no badges unless something needs action. Every screen must pass the test "can I remove one more element?".
 22. **Liquid glass, sparingly:** the glass material is a refraction lens (ported from liquidGL) on at most 3 surfaces visible at once: bar, capsule and one open popup (launcher *or* control center). The dock counts as the third surface while no popup is open: it is glass at rest and turns opaque (150 ms) as soon as any popup opens (launcher, control center, window list, context menu), so never more than 3 lenses are visible. Never on windows, lists, cards or buttons inside a surface. Refraction subtle (edge bevel only, centre clear), frost low, no animated specular by default. Off in Eco mode and on battery < 20 %.
 23. **Curated customization:** user options only change token values the design already defines (light/dark/auto, one of 6 tested accents, 3 scale steps, wallpaper, Eco). Dock: on/off, autohide on/off (default on), hover magnification on/off (default off; only the icon under the pointer grows to 125 %, neighbours stay still, off in Eco and with reduced motion). No dock position or size. No icon themes, layouts, radii, spacing or font choices in Settings. See [requirements.md](requirements.md#customization-vs-minimalism-resolved-2026-12-03).
+24. **Concentric radii:** when an element sits closer to a corner than that corner's radius, its radius is the outer radius minus the gap (24 → 16 → 8 at an 8 px gap). Rows, fields, menu items, tiles and toggles inside a 24 px surface are 16 px; icon tiles and buttons inside those rows are 8 px. Inside a capsule only circles or capsules sit, with the same gap on every side (dock: 12 px, bar islands: 8 px). Owner decision 2026-12-04: one consistent, clean shape language.
