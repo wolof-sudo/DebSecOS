@@ -116,11 +116,11 @@ step "Windows apps page"
 ipc winapps open; sleep 2.5; shot
 glide 60 $((H / 2)); click; sleep 1.5
 
-step "Phone mirroring receiver"
+# The receiver has no window of its own until a phone connects, and the shell has no pairing
+# code view yet (design "Mirror-Code"), so the video only shows that it is listed.
+step "Phone receiver: in the launcher (pairing view not built yet)"
 hyprctl dispatch global quickshell:launcher > /dev/null; sleep 1
-typeit "phone"; sleep 1.5; key Escape
-debsecos-mirror >> "$out/mirror.log" 2>&1 &
-sleep 6; shot
+typeit "phone"; sleep 2.5; shot; key Escape; sleep 1
 
 step "Workspaces"
 hyprctl dispatch workspace 2 > /dev/null; sleep 2; shot
