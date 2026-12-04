@@ -24,7 +24,7 @@ AbstractButton {
         text: root.text
         horizontalAlignment: Text.AlignHCenter
         verticalAlignment: Text.AlignVCenter
-        color: root.primary ? Theme.onAccent : root.danger ? Theme.danger : Theme.text
+        color: root.primary ? Theme.textOnAccent : root.danger ? Theme.danger : Theme.text
         font.family: Theme.fontUi
         font.pixelSize: Theme.sizeBody
     }

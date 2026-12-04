@@ -6,6 +6,7 @@ Writes one folder per variant (dark, light) with:
   hyprland.conf, foot.ini, Theme.qml, gtk.css, qt6ct-colors.conf, android-theme.xml (colors + glass/size values)
 """
 import json
+import re
 import sys
 from pathlib import Path
 
@@ -143,7 +144,10 @@ def gen_qml(t, c, variant):
             v = v[variant]
         lines.append(f"    readonly property real glass{k[0].upper() + k[1:]}: {v}")
     for k, v in c.items():
-        lines.append(f'    readonly property color {k}: "{v}"')
+        # QML reads "onX" property names as signal handlers ("Cannot assign a value to a
+        # signal"), so on-colours get a "text" prefix there: onAccent -> textOnAccent.
+        name = "text" + k[0].upper() + k[1:] if re.match(r"on[A-Z]", k) else k
+        lines.append(f'    readonly property color {name}: "{v}"')
     lines.append("}")
     return "\n".join(lines) + "\n"
 
