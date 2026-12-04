@@ -10,7 +10,8 @@ Package: debsecos-tools
 Architecture: all
 Depends: ${misc:Depends}, podman, distrobox, uidmap,
  nmap, arp-scan, tcpdump, wireshark, binwalk, foremost, sleuthkit, clamav, yara,
- mat2, libimage-exiftool-perl, scrcpy, tor, torsocks, wireguard-tools, whois, dnsutils
+ mat2, libimage-exiftool-perl, tor, torsocks, wireguard-tools, whois, dnsutils
+Recommends: scrcpy
 Description: DebSecOS security tools
  Everyday-safe tools from Debian main are installed on the host (no services
  enabled). The Parrot tool set runs in a rootless container

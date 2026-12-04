@@ -22,6 +22,6 @@ Goal: the **real phone screen** live on the desktop, in the OS design – not ju
 
 ## Not included (on purpose)
 
-- **Control** from the desktop (mouse/keyboard): would need an Accessibility Service on the phone – a large permission. Use `scrcpy` over USB if you need control; it is in `debsecos-tools`.
+- **Control** from the desktop (mouse/keyboard): would need an Accessibility Service on the phone – a large permission. Use `scrcpy` over USB if you need control (`sudo apt install scrcpy`; recommended by `debsecos-tools`, not in the ISO because its install script downloads a file from GitHub).
 - **Audio**: possible from Android 10 via playback capture; later, if wanted.
 - **iPhone**: view only via UxPlay (Phase 5).
