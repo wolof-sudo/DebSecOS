@@ -26,8 +26,9 @@ PanelWindow {
         anchors.horizontalCenter: parent.horizontalCenter
         y: parent.height * 0.2
         radius: Theme.radiusCard
-        color: Theme.surface
-        // Glass on the launcher is allowed by rule 22 (only one popup at a time).
+        color: "transparent"
+        // Glass on the launcher is allowed by rule 22: the dock turns opaque while it is open.
+        LiquidGlass { anchors.fill: parent; radius: Theme.radiusCard; forceOverlay: true }   // Linse, overlay over windows
 
         // Rule 24: card 24 → search field and rows 16 (8 px inset) → icon tile 8 (8 px inset)
         ColumnLayout {
@@ -43,7 +44,7 @@ PanelWindow {
                 color: Theme.surfaceRaised
                 TextInput {
                     id: search
-                    anchors { fill: parent; leftMargin: Theme.space * 2; rightMargin: Theme.space * 2 }
+                    anchors { fill: parent; leftMargin: Theme.space * 3; rightMargin: Theme.space * 3 }   // search field: inside 24
                     verticalAlignment: TextInput.AlignVCenter
                     focus: launcher.visible
                     color: Theme.text

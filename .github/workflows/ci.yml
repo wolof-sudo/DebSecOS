@@ -23,6 +23,7 @@ jobs:
           pip install pyflakes
           python3 -m pyflakes desktop/mirror desktop/winapps theme/generator packages/debsecos-security/bin/debsecos-appperms
           python3 theme/generator/generate.py theme/tokens/tokens.json /tmp/theme
+          diff -u /tmp/theme/dark/android-theme.xml android-mirror/app/src/main/res/values/tokens.xml
           python3 scripts/icon-strokes.py --check
           python3 -I desktop/mirror/tests/test_protocol.py
           pip install pefile

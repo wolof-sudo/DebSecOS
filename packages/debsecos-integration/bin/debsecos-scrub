@@ -1,0 +1,36 @@
+#!/bin/sh
+# debsecos-scrub FILE... – remove metadata (mat2) with a 6 s undo instead of a confirmation.
+#   Originals are kept in $XDG_RUNTIME_DIR/debsecos/undo/<id> until the toast times out
+#   (--commit) or the user presses Undo (--undo). Without the shell there is no toast: commit now.
+set -eu
+base="${XDG_RUNTIME_DIR:-/tmp}/debsecos/undo"
+shell_path=/usr/share/debsecos/shell
+
+case "${1:-}" in
+    --undo)
+        dir="$base/${2:?id}"
+        for p in "$dir"/*.path; do
+            [ -e "$p" ] || continue
+            cp -p "${p%.path}" "$(cat "$p")"
+        done
+        rm -rf "$dir"; exit 0 ;;
+    --commit)
+        rm -rf "${base:?}/${2:?id}"; exit 0 ;;
+    "") echo "usage: debsecos-scrub FILE..." >&2; exit 2 ;;
+esac
+
+id="scrub-$$-$(date +%s)"
+dir="$base/$id"
+mkdir -p "$dir"; chmod 700 "$base" "$dir"
+n=0; ok=0
+for f in "$@"; do
+    [ -f "$f" ] || continue
+    n=$((n + 1))
+    cp -p "$f" "$dir/$n"
+    printf '%s' "$(realpath "$f")" > "$dir/$n.path"
+    if mat2 --inplace "$f" >/dev/null 2>&1; then ok=$((ok + 1)); fi
+done
+[ "$ok" -gt 0 ] || { rm -rf "$dir"; echo "No metadata could be removed." >&2; exit 1; }
+if [ "$ok" -eq 1 ]; then text="Metadata removed"; else text="Metadata removed from $ok files"; fi
+json=$(printf '{"text":"%s","undo":["debsecos-scrub","--undo","%s"],"commit":["debsecos-scrub","--commit","%s"]}' "$text" "$id" "$id")
+quickshell ipc -p "$shell_path" call prompt toast "$json" >/dev/null 2>&1 || rm -rf "$dir"

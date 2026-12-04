@@ -1,7 +1,16 @@
-// DebSecOS liquid glass – fragment shader (Qt 6 RHI, compile with qsb).
-// Ported and simplified from liquidGL v3.0.0 by NaughtyDuk (MIT), see THIRD_PARTY.md.
-// Kept: rounded-box SDF, edge refraction + bevel, corner normals, light frost, tint.
-// Dropped: interaction deform, tilt, reveal, stacking, shadows, animated specular.
+// DebSecOS "Linse" – real liquid glass (Qt 6 RHI, compile with qsb).
+// Refraction model ported and simplified from liquidGL v3.0.0 by NaughtyDuk (MIT), see THIRD_PARTY.md.
+//
+// What makes it glass and not frosted CSS: the backdrop is DISPLACED, not just blurred.
+// Inside a 10 px edge zone the backdrop is pulled outward along the surface normal, up to
+// strength/2 px at the rim (SVG feDisplacementMap semantics: scale 36 → ±18 px), easing to
+// zero at the inner edge with a 4 px soft knee; the centre stays undistorted. A 3 px blur only
+// keeps text readable. Then: saturation 150 %, fill, 1 px top light edge, inner rim glow, 3 % grain.
+//
+// mode 0 = refract the wallpaper texture (nothing between surface and wallpaper)
+// mode 1 = overlay only: fill + light edge + glow + grain with alpha; Hyprland blurs what is
+//          behind (windows). Used when a window lies under the surface – the shell cannot
+//          sample other clients' pixels, only the compositor can.
 #version 440
 
 layout(location = 0) in vec2 qt_TexCoord0;
@@ -11,31 +20,36 @@ layout(std140, binding = 0) uniform buf {
     mat4 qt_Matrix;
     float qt_Opacity;
     vec4 bounds;        // xy = surface origin in source UV, zw = surface size in source UV
+    vec4 fill;          // rgb fill colour, a = fill strength (.44 dark / .56 light)
     vec2 boxSize;       // surface size in px
     vec2 texSize;       // source texture size in px
     float radius;       // corner radius in px
-    float refraction;   // edge offset strength (UV units), e.g. 0.012
-    float bevelDepth;   // extra offset at the very edge, e.g. 0.06
-    float bevelWidth;   // bevel width as fraction of min(boxSize), e.g. 0.16
-    float frost;        // blur radius in texels, 0 = off
-    vec4 tint;          // rgb tint, a = strength
+    float edgePx;       // refraction edge zone, px (10)
+    float softPx;       // soft knee at the inner end of the zone, px (4)
+    float strengthPx;   // displacement scale, px (36 → max 18 px offset)
+    float blurPx;       // readability blur radius, px (3)
+    float saturation;   // 1.5
+    float highlight;    // top light edge alpha (.16)
+    float glow;         // inner rim glow alpha (.06)
+    float glowPx;       // rim glow reach, px (14)
+    float grain;        // noise amplitude (.03)
+    float mode;         // 0 refract, 1 overlay
 };
 
 layout(binding = 1) uniform sampler2D source;
 
-float udRoundBox(vec2 p, vec2 b, float r) {
-    return length(max(abs(p) - b + r, 0.0)) - r;
+float sdRoundBox(vec2 p, vec2 b, float r) {
+    vec2 q = abs(p) - b + r;
+    return length(max(q, 0.0)) + min(max(q.x, q.y), 0.0) - r;
 }
 
-vec2 cornerNormal(vec2 p, vec2 b, float r, vec2 fallback) {
-    vec2 q = abs(p) - b + r;
-    vec2 m = max(q, 0.0);
-    float l = length(m);
-    if (l <= 0.0) return fallback;
-    float w = smoothstep(0.0, max(r * 0.5, 1.0), min(m.x, m.y));
-    if (w <= 0.0) return fallback;
-    vec2 s = vec2(p.x < 0.0 ? -1.0 : 1.0, p.y < 0.0 ? -1.0 : 1.0);
-    return normalize(mix(fallback, s * (m / l), w));
+// Outward normal of the rounded box (gradient of the SDF, numerically)
+vec2 boxNormal(vec2 p, vec2 b, float r) {
+    const float e = 0.5;
+    vec2 g = vec2(sdRoundBox(p + vec2(e, 0.0), b, r) - sdRoundBox(p - vec2(e, 0.0), b, r),
+                  sdRoundBox(p + vec2(0.0, e), b, r) - sdRoundBox(p - vec2(0.0, e), b, r));
+    float l = length(g);
+    return l > 0.0 ? g / l : vec2(0.0, -1.0);
 }
 
 float hash(vec2 st) {
@@ -43,43 +57,56 @@ float hash(vec2 st) {
 }
 
 void main() {
-    vec2 p_px = (qt_TexCoord0 - 0.5) * boxSize;
-    vec2 b_px = 0.5 * boxSize;
-    vec2 p = p_px / boxSize.y;
-
-    float d = udRoundBox(p_px, b_px, radius);
+    vec2 b = 0.5 * boxSize;
+    vec2 p = (qt_TexCoord0 - 0.5) * boxSize;     // px, centre origin, y down
+    float r = min(radius, min(b.x, b.y));
+    float d = sdRoundBox(p, b, r);               // < 0 inside
     float inShape = 1.0 - smoothstep(-0.5, 0.5, d);
     if (inShape <= 0.0) { fragColor = vec4(0.0); return; }
+    float depth = -d;                            // px from the rim, inward
+    vec2 n = boxNormal(p, b, r);
 
-    float bevelPx = bevelWidth * min(boxSize.x, boxSize.y);
-    float edge = 1.0 - smoothstep(0.0, bevelPx, -d);
-    float amount = edge * refraction + pow(edge, 10.0) * bevelDepth;
-    float centreBlend = smoothstep(0.15, 0.45, length(p));
-    vec2 dir = cornerNormal(p_px, b_px, radius, normalize(p + vec2(0.000001)));
-    vec2 offset = dir * amount * centreBlend;
+    // light edge: 1 px line along the upper rim (inset 0 1px 0), strongest where the rim faces up
+    float lineMask = 1.0 - smoothstep(0.0, 1.0, depth);
+    float topFacing = clamp(-n.y, 0.0, 1.0);
+    float light = highlight * lineMask * topFacing;
+    // inner rim glow (inset 0 0 14px 1px): full for the first px, then fades over glowPx
+    float rimGlow = glow * (1.0 - smoothstep(1.0, 1.0 + glowPx, depth));
+    float noise = (hash(qt_TexCoord0 * boxSize) - 0.5) * grain;
 
-    vec2 mapped = bounds.xy + qt_TexCoord0 * bounds.zw;
-    vec2 refracted = clamp(mapped + offset, 0.0, 1.0);
-
-    vec2 texel = 1.0 / texSize;
-    vec4 col;
-    if (frost > 0.0) {
-        vec4 sum = vec4(0.0);
-        const int SAMPLES = 8;   // liquidGL uses 16; 8 keeps it cheap (hardware budget)
-        for (int i = 0; i < SAMPLES; i++) {
-            float a = hash(qt_TexCoord0 + float(i)) * 6.283185;
-            float r = sqrt(hash(qt_TexCoord0 - float(i))) * frost * 4.0;
-            sum += texture(source, refracted + vec2(cos(a), sin(a)) * texel * r);
-        }
-        col = sum / float(SAMPLES);
-    } else {
-        col = texture(source, refracted);
+    if (mode > 0.5) {
+        // Overlay: premultiplied fill + light; the compositor provides the blurred backdrop.
+        float a = clamp(fill.a + light + rimGlow, 0.0, 1.0);
+        vec3 rgb = fill.rgb * fill.a + vec3(light + rimGlow) + vec3(noise) * a;
+        fragColor = vec4(rgb, a) * inShape * qt_Opacity;
+        return;
     }
 
-    col.rgb = mix(col.rgb, tint.rgb, tint.a);
-    // 1 px light rim on top edge (design rule 5)
-    float rim = (1.0 - smoothstep(0.0, 1.5, -d)) * smoothstep(0.0, -b_px.y, p_px.y) * 0.18;
-    col.rgb += rim;
-    col.a = 1.0;
-    fragColor = col * inShape * qt_Opacity;
+    // Refraction: displacement profile 1 at the rim → 0 at edgePx, soft knee at the inner end
+    float t = clamp(depth / max(edgePx, 0.001), 0.0, 1.0);
+    float knee = 1.0 - smoothstep(max(edgePx - softPx, 0.0), edgePx, depth);
+    float amount = 0.5 * strengthPx * (1.0 - t) * (1.0 - t) * knee;
+    vec2 texel = 1.0 / texSize;
+    vec2 mapped = bounds.xy + qt_TexCoord0 * bounds.zw;
+    vec2 uv = clamp(mapped + n * amount * texel, 0.0, 1.0);
+
+    // readability blur: 12 taps on a golden-angle disk of radius blurPx (fixed pattern, no sparkle)
+    vec4 col = texture(source, uv);
+    if (blurPx > 0.0) {
+        vec4 sum = col;
+        const int TAPS = 12;
+        for (int i = 1; i <= TAPS; i++) {
+            float fi = float(i);
+            float a = fi * 2.39996323;
+            float rr = sqrt(fi / float(TAPS)) * blurPx;
+            sum += texture(source, clamp(uv + vec2(cos(a), sin(a)) * rr * texel, 0.0, 1.0));
+        }
+        col = sum / float(TAPS + 1);
+    }
+
+    float lum = dot(col.rgb, vec3(0.2126, 0.7152, 0.0722));
+    col.rgb = mix(vec3(lum), col.rgb, saturation);
+    col.rgb = mix(col.rgb, fill.rgb, fill.a);
+    col.rgb += vec3(light + rimGlow + noise);
+    fragColor = vec4(clamp(col.rgb, 0.0, 1.0), 1.0) * inShape * qt_Opacity;
 }

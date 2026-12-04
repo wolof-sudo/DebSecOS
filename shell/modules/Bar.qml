@@ -3,6 +3,7 @@ import QtQuick
 import QtQuick.Layouts
 import Quickshell
 import Quickshell.Hyprland
+import Quickshell.Wayland
 import "../components"
 
 PanelWindow {
@@ -11,6 +12,7 @@ PanelWindow {
     anchors { top: true; left: true; right: true }
     implicitHeight: Theme.space * 5
     color: "transparent"
+    WlrLayershell.namespace: "debsecos-bar"
     margins { top: Theme.space; left: Theme.space; right: Theme.space }
 
     LiquidGlass {
@@ -18,6 +20,7 @@ PanelWindow {
         anchors.fill: parent
         radius: height / 2
         wallpaper: bar.wallpaper
+        screen: bar.screen
         screenPos: Qt.point(Theme.space, Theme.space)
     }
 
@@ -47,16 +50,18 @@ PanelWindow {
         IconButton {
             iconName: "screenshare"; label: qsTr("Your screen is being shared")
             visible: SecurityState.screenShared
-            background: Rectangle { radius: height / 2; color: Theme.danger }
+            size: Theme.sizeInline
+            danger: true
         }
         // Quiet hint after a security update; never a forced restart
         IconButton {
             iconName: "restart"; label: qsTr("Restart to finish updates")
             visible: SecurityState.rebootRequired
+            size: Theme.sizeInline
         }
-        IconButton { iconName: "wifi"; label: qsTr("Network") }
-        IconButton { iconName: "volume"; label: qsTr("Sound") }
-        IconButton { iconName: "battery"; label: qsTr("Battery") }
+        IconButton { size: Theme.sizeInline; iconName: "wifi"; label: qsTr("Network") }
+        IconButton { size: Theme.sizeInline; iconName: "volume"; label: qsTr("Sound") }
+        IconButton { size: Theme.sizeInline; iconName: "battery"; label: qsTr("Battery") }
 
         Text {
             id: clock

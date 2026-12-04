@@ -6,3 +6,9 @@ StateRing 1.0 StateRing.qml
 singleton SecurityState 1.0 SecurityState.qml
 SecurityLights 1.0 SecurityLights.qml
 TextButton 1.0 TextButton.qml
+singleton Occlusion 1.0 Occlusion.qml
+singleton TooltipChain 1.0 TooltipChain.qml
+Tip 1.0 Tip.qml
+Toggle 1.0 Toggle.qml
+Segmented 1.0 Segmented.qml
+DelayedBusy 1.0 DelayedBusy.qml

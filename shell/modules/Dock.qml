@@ -107,6 +107,7 @@ PanelWindow {
             anchors.fill: parent
             radius: height / 2
             wallpaper: dock.wallpaper
+            screen: dock.screen
             screenPos: Qt.point((dock.screen.width - island.width) / 2, dock.screen.height - Theme.dockBottomGap - island.height)
             eco: Settings.eco || Settings.openPopups > 0
         }
@@ -197,7 +198,8 @@ PanelWindow {
         Rectangle {
             anchors.fill: parent
             radius: Theme.taskbarPopupRadius
-            color: Theme.surfaceRaised
+            color: "transparent"
+            LiquidGlass { anchors.fill: parent; radius: Theme.taskbarPopupRadius; forceOverlay: true }   // Linse, overlay over windows
             // grows out of the icon: scale .96 → 1 + fade, 200 ms
             scale: windowList.visible ? 1 : 0.96
             transformOrigin: Item.Bottom
@@ -229,23 +231,27 @@ PanelWindow {
                             elide: Text.ElideRight
                             color: Theme.text; font.family: Theme.fontUi; font.pixelSize: Theme.sizeBody
                         }
+                        // visible 32 × 32, radius 8 (rule 24); click area 40 (Bausteine)
                         AbstractButton {
                             id: closeBtn
-                            width: Theme.space * 4; height: Theme.space * 4
-                            anchors { right: parent.right; verticalCenter: parent.verticalCenter }
+                            width: Theme.behaviorHitMin; height: Theme.behaviorHitMin
+                            anchors { right: parent.right; rightMargin: -4; verticalCenter: parent.verticalCenter }
                             hoverEnabled: true
                             visible: winRow.hovered || activeFocus
                             Accessible.name: qsTr("Close window")
                             onClicked: winRow.modelData.close()
-                            background: Rectangle { radius: Theme.radiusInner; color: closeBtn.hovered ? Theme.surfaceRaised : "transparent" }
+                            background: Item { Rectangle {
+                                anchors.centerIn: parent
+                                width: Theme.sizeCompact; height: Theme.sizeCompact
+                                radius: Theme.radiusInner
+                                color: closeBtn.hovered ? Theme.line : "transparent"
+                            } }
                             contentItem: Image {
                                 source: Qt.resolvedUrl("../icons/16/stop.svg")
                                 sourceSize: Qt.size(16, 16)
                                 fillMode: Image.Pad
                             }
-                            ToolTip.visible: hovered
-                            ToolTip.delay: Theme.taskbarTooltipDelayMs
-                            ToolTip.text: qsTr("Close window")
+                            Tip { shown: closeBtn.hovered; text: qsTr("Close window") }
                         }
                     }
                 }
@@ -268,7 +274,8 @@ PanelWindow {
         Rectangle {
             anchors.fill: parent
             radius: Theme.taskbarPopupRadius
-            color: Theme.surfaceRaised
+            color: "transparent"
+            LiquidGlass { anchors.fill: parent; radius: Theme.taskbarPopupRadius; forceOverlay: true }   // Linse, overlay over windows
             Column {
                 id: menuColumn
                 anchors.fill: parent

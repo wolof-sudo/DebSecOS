@@ -15,55 +15,74 @@ import android.annotation.TargetApi
  * Android < 13 has no RuntimeShader: the surface keeps its flat background instead.
  */
 object LiquidGlass {
+    // Same model as shell/shaders/liquidglass.frag: displacement at the rim (real refraction),
+    // 3 dp readability blur, saturation 150 %, fill, light edge, rim glow, grain.
 
     private const val AGSL = """
         uniform shader content;
         uniform float4 box;        // left, top, width, height in px (background coordinates)
         uniform float radius;
-        uniform float refraction;  // px
-        uniform float bevelDepth;  // px
-        uniform float bevelWidth;  // fraction of min(width, height)
-        uniform half4 tint;        // rgb + strength
+        uniform float edgePx;      // refraction edge zone (10 dp)
+        uniform float softPx;      // soft knee (4 dp)
+        uniform float strengthPx;  // displacement scale (36 dp -> max 18 dp)
+        uniform float blurPx;      // readability blur (3 dp)
+        uniform float saturation;  // 1.5
+        uniform float highlight;   // top light edge (.16)
+        uniform float glow;        // rim glow (.06)
+        uniform float glowPx;      // rim glow reach (14 dp)
+        uniform float grain;       // .03
+        uniform half4 fill;        // rgb + strength (.44 dark)
 
-        float udRoundBox(float2 p, float2 b, float r) {
-            return length(max(abs(p) - b + r, 0.0)) - r;
+        float sdRoundBox(float2 p, float2 b, float r) {
+            float2 q = abs(p) - b + r;
+            return length(max(q, 0.0)) + min(max(q.x, q.y), 0.0) - r;
         }
 
-        float2 cornerNormal(float2 p, float2 b, float r, float2 fallback) {
-            float2 q = abs(p) - b + r;
-            float2 m = max(q, 0.0);
-            float l = length(m);
-            if (l <= 0.0) return fallback;
-            float w = smoothstep(0.0, max(r * 0.5, 1.0), min(m.x, m.y));
-            if (w <= 0.0) return fallback;
-            float2 s = float2(p.x < 0.0 ? -1.0 : 1.0, p.y < 0.0 ? -1.0 : 1.0);
-            return normalize(mix(fallback, s * (m / l), w));
+        float2 boxNormal(float2 p, float2 b, float r) {
+            float e = 0.5;
+            float2 g = float2(sdRoundBox(p + float2(e, 0.0), b, r) - sdRoundBox(p - float2(e, 0.0), b, r),
+                              sdRoundBox(p + float2(0.0, e), b, r) - sdRoundBox(p - float2(0.0, e), b, r));
+            float l = length(g);
+            return l > 0.0 ? g / l : float2(0.0, -1.0);
+        }
+
+        float hash(float2 st) {
+            return fract(sin(dot(st, float2(12.9898, 78.233))) * 43758.5453123);
         }
 
         half4 main(float2 coord) {
             float2 size = box.zw;
-            float2 p = coord - box.xy - 0.5 * size;
             float2 b = 0.5 * size;
-            float d = udRoundBox(p, b, radius);
+            float2 p = coord - box.xy - b;
+            float r = min(radius, min(b.x, b.y));
+            float d = sdRoundBox(p, b, r);
             if (d > 0.5) return content.eval(coord);
             float inShape = 1.0 - smoothstep(-0.5, 0.5, d);
+            float depth = -d;
+            float2 n = boxNormal(p, b, r);
 
-            float bevelPx = bevelWidth * min(size.x, size.y);
-            float edge = 1.0 - smoothstep(0.0, bevelPx, -d);
-            float amount = edge * refraction + pow(edge, 10.0) * bevelDepth;
-            float2 pn = p / size.y;
-            float centreBlend = smoothstep(0.15, 0.45, length(pn));
-            float2 dir = cornerNormal(p, b, radius, normalize(pn + float2(0.000001)));
-            float2 sampleAt = coord + dir * amount * centreBlend;
+            // displacement: 1 at the rim -> 0 at edgePx, soft knee, centre untouched
+            float t = clamp(depth / max(edgePx, 0.001), 0.0, 1.0);
+            float knee = 1.0 - smoothstep(max(edgePx - softPx, 0.0), edgePx, depth);
+            float amount = 0.5 * strengthPx * (1.0 - t) * (1.0 - t) * knee;
+            float2 at = coord + n * amount;
 
-            half4 col = (content.eval(sampleAt)
-                       + content.eval(sampleAt + float2(1.5, 0.0))
-                       + content.eval(sampleAt - float2(1.5, 0.0))
-                       + content.eval(sampleAt + float2(0.0, 1.5))
-                       + content.eval(sampleAt - float2(0.0, 1.5))) / 5.0;
-            col.rgb = mix(col.rgb, tint.rgb, tint.a);
-            float rim = (1.0 - smoothstep(0.0, 1.5, -d)) * smoothstep(0.0, -b.y, p.y) * 0.18;
-            col.rgb += half3(rim);
+            half4 col = content.eval(at);
+            for (int i = 1; i <= 8; i++) {          // golden-angle disk, radius blurPx
+                float fi = float(i);
+                float a = fi * 2.39996323;
+                float rr = sqrt(fi / 8.0) * blurPx;
+                col += content.eval(at + float2(cos(a), sin(a)) * rr);
+            }
+            col /= 9.0;
+
+            half lum = dot(col.rgb, half3(0.2126, 0.7152, 0.0722));
+            col.rgb = mix(half3(lum), col.rgb, half(saturation));
+            col.rgb = mix(col.rgb, fill.rgb, fill.a);
+            float light = highlight * (1.0 - smoothstep(0.0, 1.0, depth)) * clamp(-n.y, 0.0, 1.0);
+            float rim = glow * (1.0 - smoothstep(1.0, 1.0 + glowPx, depth));
+            float noise = (hash(coord) - 0.5) * grain;
+            col.rgb = clamp(col.rgb + half3(light + rim + noise), 0.0, 1.0);
             return mix(content.eval(coord), col, inShape);
         }
     """
@@ -79,15 +98,22 @@ object LiquidGlass {
     private object Api33 {
         fun attach(background: View, surface: View, radiusPx: Float, tintArgb: Int) {
             val shader = RuntimeShader(AGSL)
-            val density = background.resources.displayMetrics.density
-            shader.setFloatUniform("refraction", 10f * density)
-            shader.setFloatUniform("bevelDepth", 40f * density)
-            shader.setFloatUniform("bevelWidth", 0.16f)
+            val res = background.resources
+            // All values come from theme/tokens/tokens.json via res/values/tokens.xml (generated)
+            shader.setFloatUniform("edgePx", res.getDimension(R.dimen.glass_edge))
+            shader.setFloatUniform("softPx", res.getDimension(R.dimen.glass_edgeSoft))
+            shader.setFloatUniform("strengthPx", res.getDimension(R.dimen.glass_strength))
+            shader.setFloatUniform("blurPx", res.getDimension(R.dimen.glass_blur))
+            shader.setFloatUniform("glowPx", res.getDimension(R.dimen.glass_rimGlowReach))
+            shader.setFloatUniform("saturation", res.getFloat(R.dimen.glass_saturation))
+            shader.setFloatUniform("highlight", res.getFloat(R.dimen.glass_highlight))
+            shader.setFloatUniform("glow", res.getFloat(R.dimen.glass_rimGlow))
+            shader.setFloatUniform("grain", res.getFloat(R.dimen.glass_grain))
             shader.setFloatUniform("radius", radiusPx)
             shader.setFloatUniform(
-                "tint",
+                "fill",
                 ((tintArgb shr 16) and 0xFF) / 255f, ((tintArgb shr 8) and 0xFF) / 255f,
-                (tintArgb and 0xFF) / 255f, 0.35f
+                (tintArgb and 0xFF) / 255f, res.getFloat(R.dimen.glass_fillAlpha)
             )
             val update = {
                 val bg = IntArray(2).also(background::getLocationInWindow)

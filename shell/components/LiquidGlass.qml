@@ -1,6 +1,10 @@
-// Glass surface. Refracts the wallpaper (the only layer the shell can sample;
-// windows behind a layer surface are composited by Hyprland and are not visible here).
-// Falls back to a flat tinted surface in Eco mode or when the shader is missing.
+// Linse – the one glass material (rule 22, Bausteine canvas v42). Three states:
+//  refract  – nothing between surface and wallpaper: the shader displaces the wallpaper at the
+//             rim (real liquid glass), 3 px readability blur, saturation, fill, light edge, grain
+//  overlay  – a window lies under the surface: same fill/edge/grain drawn with alpha, Hyprland's
+//             layer blur supplies the backdrop. Refraction of window pixels is not possible from
+//             the shell (layer-shell clients cannot sample other clients); this is the honest limit.
+//  opaque   – Eco, battery < 20 %, dock while a popup is open, or no wallpaper: flat #222220/#FFFFFF
 import QtQuick
 import "."
 
@@ -8,24 +12,30 @@ Item {
     id: root
     property real radius: Theme.radiusCapsuleOuter
     property Item wallpaper            // Image of the current wallpaper, sized to the screen
+    property var screen: null          // ShellScreen of the owning window (for occlusion)
     // Position of this surface on the screen. Layer-shell windows do not know their global
     // position, so the owner computes it from its anchors and margins.
     property point screenPos: Qt.point(0, 0)
     property bool eco: Settings.eco
-    readonly property bool glass: !eco && wallpaper !== null && Settings.glassAllowed
+    property bool forceOverlay: false  // popups over windows: skip the wallpaper path
+    readonly property bool allowed: !eco && Settings.glassAllowed
+    readonly property bool covered: forceOverlay || wallpaper === null
+        || Occlusion.covers(screen, Qt.rect(screenPos.x, screenPos.y, width, height), Occlusion.revision)
+    readonly property string state_: !allowed ? "opaque" : covered ? "overlay" : "refract"
 
     Rectangle {
         anchors.fill: parent
-        visible: !root.glass
+        visible: root.state_ === "opaque"
         radius: root.radius
-        color: Theme.surface
+        color: Theme.glassOpaque
         border.width: 1
         border.color: Theme.line
     }
 
     ShaderEffect {
         anchors.fill: parent
-        visible: root.glass
+        visible: root.state_ !== "opaque"
+        blending: root.state_ === "overlay"
         property variant source: ShaderEffectSource {
             sourceItem: root.wallpaper
             hideSource: false
@@ -36,14 +46,20 @@ Item {
             ? Qt.vector4d(origin.x / root.wallpaper.width, origin.y / root.wallpaper.height,
                           root.width / root.wallpaper.width, root.height / root.wallpaper.height)
             : Qt.vector4d(0, 0, 1, 1)
+        property vector4d fill: Qt.vector4d(Theme.glassTint.r, Theme.glassTint.g, Theme.glassTint.b, Theme.glassFillAlpha)
         property size boxSize: Qt.size(root.width, root.height)
         property size texSize: root.wallpaper ? Qt.size(root.wallpaper.width, root.wallpaper.height) : Qt.size(1, 1)
         property real radius: Math.min(root.radius, Math.min(root.width, root.height) / 2)
-        property real refraction: Theme.glassRefraction
-        property real bevelDepth: Theme.glassBevelDepth
-        property real bevelWidth: Theme.glassBevelWidth
-        property real frost: Theme.glassFrost
-        property vector4d tint: Qt.vector4d(Theme.glassTint.r, Theme.glassTint.g, Theme.glassTint.b, Theme.glassTintAlpha)
+        property real edgePx: Theme.glassEdgePx
+        property real softPx: Theme.glassEdgeSoftPx
+        property real strengthPx: Theme.glassStrengthPx
+        property real blurPx: Theme.glassBlurPx
+        property real saturation: Theme.glassSaturation
+        property real highlight: Theme.glassHighlight
+        property real glow: Theme.glassRimGlow
+        property real glowPx: Theme.glassRimGlowPx
+        property real grain: Theme.glassGrain
+        property real mode: root.state_ === "overlay" ? 1 : 0
         fragmentShader: Qt.resolvedUrl("../shaders/liquidglass.frag.qsb")
     }
 }

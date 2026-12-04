@@ -56,8 +56,8 @@ PanelWindow {
         height: Math.min(parent.height * 0.8, body.implicitHeight + Theme.space * 6)
         anchors.centerIn: parent
         radius: Theme.radiusCard
-        color: Theme.surface
-        border.color: Theme.line
+        color: "transparent"
+        LiquidGlass { anchors.fill: parent; radius: Theme.radiusCard; forceOverlay: true }   // Linse, overlay over windows
         MouseArea { anchors.fill: parent }
 
         // Rule 24: card 24 → app tiles 16 (8 px inset); buttons inside tiles sit 16 px in → free capsules
@@ -112,7 +112,7 @@ PanelWindow {
                                 color: Theme.text; font.family: Theme.fontUi; font.pixelSize: Theme.sizeBody
                             }
                             Text { text: qsTr("Internet"); color: Theme.textMuted; font.family: Theme.fontUi; font.pixelSize: Theme.sizeSmall }
-                            Switch {
+                            Toggle {
                                 checked: modelData.network
                                 Accessible.name: qsTr("Internet for %1").arg(modelData.title)
                                 onToggled: page.run(["set", modelData.name, "network", checked ? "on" : "off"])
@@ -130,6 +130,7 @@ PanelWindow {
                                     color: Theme.textMuted; font.family: Theme.fontUi; font.pixelSize: Theme.sizeSmall
                                 }
                                 IconButton {
+                                    inRow: true
                                     iconName: "stop"
                                     label: qsTr("Stop sharing this folder")
                                     onClicked: page.run(["share", appRow.modelData.name, "remove", modelData])

@@ -20,9 +20,7 @@ Row {
         hoverEnabled: true
         readonly property string stateText: state === "ok" ? qsTr("on") : state === "warn" ? qsTr("needs attention") : state === "off" ? qsTr("off") : qsTr("unknown")
         Accessible.name: label + ", " + stateText
-        ToolTip.visible: hovered || visualFocus
-        ToolTip.delay: visualFocus ? 0 : 500
-        ToolTip.text: Accessible.name
+        Tip { shown: light.hovered || light.visualFocus; immediate: light.visualFocus; text: light.Accessible.name }
         contentItem: Item {
             Image {
                 anchors.centerIn: parent

@@ -14,7 +14,7 @@
 	<icon>debsecos-clean</icon>
 	<name>Remove metadata</name>
 	<unique-id>debsecos-mat2</unique-id>
-	<command>mat2 --inplace %F</command>
+	<command>debsecos-scrub %F</command>
 	<description>Remove hidden personal data</description>
 	<patterns>*.jpg;*.jpeg;*.png;*.pdf;*.docx;*.odt;*.mp3;*.mp4</patterns>
 	<image-files/><other-files/><audio-files/><video-files/>
