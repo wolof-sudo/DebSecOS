@@ -16,8 +16,10 @@ jobs:
       - uses: actions/checkout@v4
       - name: shellcheck
         run: |
-          files=$(grep -d skip -lE '^#!/bin/(ba)?sh' scripts/*.sh live-build/auto/config packages/*/bin/* packages/*/lib/* packages/*/nm-dispatcher/* packages/*/debian/postinst packages/*/debian/postrm live-build/config/hooks/normal/* live-build/config/includes.chroot/usr/lib/debsecos/*)
+          files=$(grep -d skip -lE '^#!/bin/(ba)?sh' scripts/*.sh scripts/demo/*.sh live-build/auto/config packages/*/bin/* packages/*/lib/* packages/*/nm-dispatcher/* packages/*/debian/postinst packages/*/debian/postrm live-build/config/hooks/normal/* live-build/config/includes.chroot/usr/lib/debsecos/*)
           shellcheck $files
+      - name: Privacy check (no telemetry packages, Firefox telemetry policy)
+        run: scripts/privacy-check.sh
       - name: Python checks
         run: |
           pip install pyflakes
