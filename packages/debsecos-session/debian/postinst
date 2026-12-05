@@ -7,5 +7,8 @@ if [ "$1" = configure ]; then
         cp /usr/share/debsecos/greetd/config.toml /etc/greetd/config.toml
     fi
     systemctl enable greetd.service >/dev/null 2>&1 || true
+    # greetd owns tty1. A getty there (live-config even adds autologin) hangs up the tty when it
+    # starts and kills the session on it: the CI boot test saw Hyprland die right after start.
+    systemctl mask getty@tty1.service >/dev/null 2>&1 || true
 fi
 #DEBHELPER#
