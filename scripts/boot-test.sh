@@ -55,4 +55,31 @@ kill $qemu 2>/dev/null; wait $qemu 2>/dev/null
 
 echo "== $mode"
 grep -a "^BOOTTEST" "$serial" | tr -d '\r' | tee "$out/result-$mode.txt"
-grep -aq "BOOTTEST DONE ok" "$serial" || { echo "boot test $mode FAILED (serial log and screenshots in the artifact)" >&2; exit 1; }
+grep -aq "BOOTTEST DONE ok" "$serial" && exit 0
+echo "boot test $mode FAILED (serial log and screenshots in the artifact)" >&2
+[ -s "$serial" ] && { echo "== serial (last 60 lines)"; tr -d '\r' < "$serial" | tail -n 60; }
+
+# Diagnosis: the firmware boot gives no text output (no serial console in the boot entry).
+# Boot the same kernel and initrd directly with a serial console and the probe switched on by
+# kernel parameter, and print what the system says. This skips firmware and boot menu.
+diag=$out/diag-$mode.log
+mnt=$out/isofiles; mkdir -p "$mnt"
+xorriso -osirrox on -indev "$iso" -extract /live "$mnt/live" > /dev/null 2>&1
+kernel=$(find "$mnt/live" -name "vmlinuz*" 2>/dev/null | head -n 1); initrd=$(find "$mnt/live" -name "initrd*" 2>/dev/null | head -n 1)
+if [ -n "$kernel" ] && [ -n "$initrd" ]; then
+    timeout 600 qemu-system-x86_64 -enable-kvm -cpu host -smp 2 -m 4096 -machine q35 \
+        -cdrom "$iso" -kernel "$kernel" -initrd "$initrd" \
+        -append "boot=live components rd.live.image root=live:CDLABEL=DebSecOS console=ttyS0,115200 systemd.show_status=1 debsecos.boottest=1" \
+        -device virtio-vga -display none -serial "file:$diag" -no-reboot &
+    d=$!
+    for _ in $(seq 120); do grep -aq "BOOTTEST DONE" "$diag" 2>/dev/null && break; kill -0 $d 2>/dev/null || break; sleep 5; done
+    kill $d 2>/dev/null; wait $d 2>/dev/null
+    echo "== diagnosis boot ($(basename "$kernel"), serial console): BOOTTEST lines"
+    grep -a "BOOTTEST" "$diag" | tr -d '\r'
+    echo "== diagnosis boot: failures and last 80 lines"
+    tr -d '\r' < "$diag" | grep -aiE "fail|error|emergency|panic|not found" | head -n 40
+    tr -d '\r' < "$diag" | tail -n 80
+else
+    echo "no /live/vmlinuz or initrd in the ISO:"; find "$mnt" | head -n 40
+fi
+exit 1

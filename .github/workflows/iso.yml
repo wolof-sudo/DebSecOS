@@ -10,9 +10,18 @@ on:
         description: "Preload Parrot tools image and Bottles/Steam (adds several GB)"
         type: boolean
         default: false
+      iso_run_id:
+        description: "Only boot-test the ISO of this earlier iso run (run id), skip the build"
+        type: string
+        default: ""
+
+permissions:
+  contents: read
+  actions: read     # boot job: download the ISO of an earlier run
 
 jobs:
   iso:
+    if: inputs.iso_run_id == ''
     runs-on: ubuntu-latest
     timeout-minutes: 150
     steps:
@@ -55,8 +64,9 @@ jobs:
   # Roadmap phase 1 gate: the ISO boots in QEMU (UEFI + BIOS) to a Hyprland session.
   boot:
     needs: iso
+    if: ${{ !cancelled() && (needs.iso.result == 'success' || inputs.iso_run_id != '') }}
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 45
     strategy:
       fail-fast: false
       matrix:
@@ -69,12 +79,14 @@ jobs:
         with:
           name: debsecos-iso
           path: iso
+          run-id: ${{ inputs.iso_run_id || github.run_id }}
+          github-token: ${{ github.token }}
       - name: Enable KVM and install QEMU and OVMF
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
           sudo apt-get update -q
-          sudo apt-get install -y -q --no-install-recommends qemu-system-x86 qemu-utils ovmf socat
+          sudo apt-get install -y -q --no-install-recommends qemu-system-x86 qemu-utils ovmf socat xorriso
       - name: Boot the ISO (${{ matrix.mode }})
         run: scripts/boot-test.sh iso/*.iso ${{ matrix.mode }} boot
       - name: Summary
