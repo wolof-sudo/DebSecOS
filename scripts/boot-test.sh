@@ -69,7 +69,7 @@ kernel=$(find "$mnt/live" -name "vmlinuz*" 2>/dev/null | head -n 1); initrd=$(fi
 if [ -n "$kernel" ] && [ -n "$initrd" ]; then
     timeout 600 qemu-system-x86_64 -enable-kvm -cpu host -smp 2 -m 4096 -machine q35 \
         -cdrom "$iso" -kernel "$kernel" -initrd "$initrd" \
-        -append "boot=live components rd.live.image root=live:CDLABEL=DebSecOS console=ttyS0,115200 systemd.show_status=1 debsecos.boottest=1" \
+        -append "$(sed -n 's/.*--bootappend-live "\([^"]*\)".*/\1/p' "$(dirname "$0")/../live-build/auto/config" | sed 's/ quiet splash//') console=ttyS0,115200 systemd.show_status=1 debsecos.boottest=1" \
         -device virtio-vga -display none -serial "file:$diag" -no-reboot &
     d=$!
     for _ in $(seq 120); do grep -aq "BOOTTEST DONE" "$diag" 2>/dev/null && break; kill -0 $d 2>/dev/null || break; sleep 5; done
