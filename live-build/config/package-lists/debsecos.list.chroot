@@ -3,6 +3,7 @@ debsecos-desktop
 live-config
 live-config-systemd
 sudo
+procps
 dbus-user-session
 polkitd
 # graphics: Mesa (GPU and virtio-gpu in VMs), XWayland for X11 apps (Windows programs)

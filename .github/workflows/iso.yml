@@ -1,7 +1,8 @@
 name: iso
 
-# Builds a bootable DebSecOS live ISO (with installer) and offers it as a download artifact.
-# Manual start: Actions → iso → Run workflow. Takes roughly 30–60 minutes.
+# Builds a bootable DebSecOS live ISO (with installer), offers it as a download artifact and
+# boot-tests it in QEMU/KVM (UEFI, UEFI + Secure Boot, BIOS) up to the Hyprland session.
+# Manual start: Actions → iso → Run workflow. Takes roughly 30–60 minutes, plus ~10 for the boot test.
 on:
   workflow_dispatch:
     inputs:
@@ -49,4 +50,43 @@ jobs:
         with:
           name: build-iso-log
           path: build-iso.log
+          retention-days: 14
+
+  # Roadmap phase 1 gate: the ISO boots in QEMU (UEFI + BIOS) to a Hyprland session.
+  boot:
+    needs: iso
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        mode: [uefi, bios, uefi-secureboot]
+    # Secure Boot is not part of the phase 1 gate yet: its result is reported, not enforced
+    continue-on-error: ${{ matrix.mode == 'uefi-secureboot' }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: debsecos-iso
+          path: iso
+      - name: Enable KVM and install QEMU and OVMF
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+          sudo apt-get update -q
+          sudo apt-get install -y -q --no-install-recommends qemu-system-x86 qemu-utils ovmf socat
+      - name: Boot the ISO (${{ matrix.mode }})
+        run: scripts/boot-test.sh iso/*.iso ${{ matrix.mode }} boot
+      - name: Summary
+        if: always()
+        run: |
+          { echo "### Boot test: ${{ matrix.mode }}"; echo '```'; cat boot/result-*.txt 2>/dev/null || echo "no result"; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: boot-test-${{ matrix.mode }}
+          path: |
+            boot/*.log
+            boot/*.png
+            boot/*.txt
           retention-days: 14

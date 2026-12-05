@@ -1,0 +1,4 @@
+#!/bin/sh
+# Enable the CI boot test probe; it only runs when the VM passes debsecos.boottest (see the unit).
+set -eu
+systemctl enable debsecos-boottest.service

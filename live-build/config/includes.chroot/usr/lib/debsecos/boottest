@@ -1,0 +1,52 @@
+#!/bin/sh
+# Boot test probe (CI only). Runs when the VM gets the credential debsecos.boottest, which
+# scripts/boot-test.sh passes over SMBIOS, so it never runs on a real machine. Waits for the
+# live user's Hyprland session and the shell, then reports on the first serial port:
+#   BOOTTEST <key> <value>   facts (firmware, Secure Boot, idle RAM, boot time, failed units)
+#   BOOTTEST DONE ok|fail    end; fail = no Hyprland session or no shell surfaces
+set -u
+tty=/dev/ttyS0
+stty -F "$tty" 115200 2>/dev/null || true
+say() { printf 'BOOTTEST %s\n' "$*" > "$tty" 2>/dev/null || true; }
+result=ok
+
+if [ -d /sys/firmware/efi ]; then say firmware uefi; else say firmware bios; fi
+say secureboot "$(mokutil --sb-state 2>/dev/null | head -n 1 || echo unknown)"
+say kernel "$(uname -r)"
+
+uid=1000
+user=$(getent passwd "$uid" | cut -d: -f1)
+say user "${user:-none}"
+run=/run/user/$uid
+
+# Hyprland session of the live user (greetd initial_session → debsecos-session)
+i=0
+until pgrep -u "$uid" -if hyprland > /dev/null; do
+    i=$((i + 1)); [ $i -ge 300 ] && break; sleep 1
+done
+if pgrep -u "$uid" -if hyprland > /dev/null; then say hyprland "ok after ${i}s"
+else say hyprland FAIL; result=fail; fi
+
+# the shell: its layer surfaces must be on screen
+layers=""
+hypr() {
+    sig=$(find "$run/hypr" -mindepth 1 -maxdepth 1 -printf "%f\n" 2>/dev/null | head -n 1)
+    runuser -u "$user" -- env XDG_RUNTIME_DIR="$run" HYPRLAND_INSTANCE_SIGNATURE="$sig" hyprctl "$@" 2>/dev/null
+}
+i=0
+while [ "$result" = ok ] && [ $i -lt 120 ]; do
+    layers=$(hypr layers -j | grep -o '"namespace": *"[^"]*"' | sed 's/.*"\([^"]*\)"$/\1/' | sort -u | tr '\n' ' ')
+    case "$layers" in *debsecos-bar*debsecos-dock*) break ;; esac
+    i=$((i + 1)); sleep 1
+done
+say layers "${layers:-none}"
+case "$layers" in *debsecos-bar*debsecos-dock*) say shell ok ;; *) say shell FAIL; result=fail ;; esac
+say configerrors "$(hypr configerrors | tr '\n' ' ' | head -c 300)"
+
+# idle memory after the desktop has settled (roadmap phase 1 gate: < 600 MB)
+sleep 60
+used=$(awk '/^MemTotal:/ {t=$2} /^MemAvailable:/ {a=$2} END {printf "%d", (t - a) / 1024}' /proc/meminfo)
+say ram_idle_mb "$used"
+say boot_time "$(systemd-analyze time 2>/dev/null | head -n 1 | sed 's/^Startup finished in //')"
+say failed_units "$(systemctl --failed --no-legend --plain 2>/dev/null | awk '{print $1}' | tr '\n' ' ')"
+say DONE "$result"
