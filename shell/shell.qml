@@ -36,7 +36,8 @@ ShellRoot {
 
             Bar { screen: perScreen.modelData; wallpaper: wallpaper }
             Capsule { screen: perScreen.modelData; wallpaper: wallpaper }
-            Dock { screen: perScreen.modelData; wallpaper: wallpaper }
+            Dock { id: dock; screen: perScreen.modelData; wallpaper: wallpaper }
+            DockEdge { dock: dock }
         }
     }
 

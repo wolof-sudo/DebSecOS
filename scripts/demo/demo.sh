@@ -50,10 +50,17 @@ dock_y=$((H - 8 - 28))
 pin_x() { echo $((W / 2 - (4 * 40 + other * 40 + (other > 0 ? 24 : 0)) / 2 + 20 + $1 * 40)); }
 other_x() { echo $((W / 2 - (4 * 40 + other * 40 + 24) / 2 + 4 * 40 + 24 + 20 + $1 * 40)); }
 other=0
-reveal() { glide $((W / 2)) $((H - 1)); sleep 0.6; glide $((W / 2 + 4)) $((H - 10)); sleep 0.8; glide $((W / 2)) "$dock_y"; sleep 0.5; }
-# Hover at the edge does not reveal the dock in the VM yet (open bug), so steps that need the
-# dock open it with Super+T, like a keyboard user would.
-open_dock() { hyprctl dispatch global quickshell:taskbar > /dev/null; sleep 1; }
+dock_state() { quickshell ipc -p "$shelldir" call dock state 2>/dev/null; }
+# Edge hover reveals the dock (pointer at the last pixel row, dwell 150 ms). The result is checked
+# over IPC and logged as DEMO-CHECK, so a regression shows in the run log, not only in the video.
+reveal() {
+    glide $((W / 2)) $((H - 1)); sleep 0.8
+    if [ "$(dock_state)" = shown ]; then mark "DEMO-CHECK dock-edge-reveal ok"
+    else mark "DEMO-CHECK dock-edge-reveal FAIL ($(dock_state))"; open_dock; fi
+    glide $((W / 2)) "$dock_y"; sleep 0.5
+}
+# Steps that only need the dock open, not the edge, use Super+T like a keyboard user would.
+open_dock() { [ "$(dock_state)" = shown ] || { hyprctl dispatch global quickshell:taskbar > /dev/null; sleep 1; }; }
 
 mark "DEMO-START"
 sleep 1
@@ -66,14 +73,15 @@ ipc capsule status 3; sleep 2; shot
 glide $((W / 2)) 70; sleep 0.5; click; sleep 2.5; shot open
 click; sleep 1.5; ipc capsule status ""; sleep 1
 
-step "Dock: hidden behind the handle line; Super+T grows it out"
+step "Dock: hidden behind the handle line; pointer at the edge grows it out"
 glide $((W / 2)) $((H - 60)); sleep 1; shot handle
-reveal; open_dock; shot
+reveal; shot
 for i in 0 1 2 3; do glide "$(pin_x $i)" "$dock_y"; sleep 1.2; done
 shot tooltip
 
 step "Dock hides again"
 key Escape; glide $((W / 2)) $((H / 2)); sleep 2.5; shot
+if [ "$(dock_state)" = hidden ]; then mark "DEMO-CHECK dock-autohide ok"; else mark "DEMO-CHECK dock-autohide FAIL ($(dock_state))"; fi
 
 step "Launcher (Super+Space): search and start"
 hyprctl dispatch global quickshell:launcher > /dev/null; sleep 1.2; shot
