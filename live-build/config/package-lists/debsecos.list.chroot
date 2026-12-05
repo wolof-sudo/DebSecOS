@@ -2,6 +2,9 @@
 debsecos-desktop
 live-config
 live-config-systemd
+# live-config creates the live user only with user-setup (a Recommends, and the image is built
+# without Recommends; the CI boot test found no user and greetd failing)
+user-setup
 sudo
 procps
 dbus-user-session
