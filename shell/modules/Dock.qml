@@ -6,6 +6,7 @@ import QtQuick.Controls
 import Quickshell
 import Quickshell.Wayland
 import Quickshell.Hyprland
+import Quickshell.Io
 import "../components"
 
 PanelWindow {
@@ -33,10 +34,18 @@ PanelWindow {
     // Super+T must take the keyboard at once (OnDemand only focuses after a click; seen in the
     // demo VM). Esc gives it back.
     WlrLayershell.keyboardFocus: keyboardActive ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
-    // input only where something is: the dock when out, else the 2 px reveal zone
-    mask: Region { item: dock.shown ? island : revealZone }
+    // input only where something is: the dock when out, else the handle line (the screen edge
+    // itself belongs to DockEdge)
+    mask: Region { item: dock.shown ? island : handleHit }
 
     TaskbarModel { id: tasks; screen: dock.screen }
+
+    // For tests and helpers: quickshell ipc -p /usr/share/debsecos/shell call dock state
+    IpcHandler {
+        target: "dock"
+        enabled: dock.screen === Quickshell.screens[0]
+        function state(): string { return dock.shown ? "shown" : "hidden"; }
+    }
 
     onPopupOpenChanged: {
         Settings.openPopups += popupOpen ? 1 : -1;
@@ -45,26 +54,19 @@ PanelWindow {
     Component.onDestruction: if (popupOpen) Settings.openPopups -= 1
 
     // ---- autohide -------------------------------------------------------------
-    Item {
-        id: revealZone
-        anchors { left: parent.left; right: parent.right; bottom: parent.bottom }
-        height: Theme.dockRevealZone
-        // MouseArea instead of HoverHandler: the 2 px zone never reported hover in the demo VM
-        MouseArea {
-            anchors.fill: parent
-            hoverEnabled: true
-            acceptedButtons: Qt.NoButton
-            onContainsMouseChanged: {
-                console.info("dock: edge zone", containsMouse);
-                containsMouse ? dwellTimer.restart() : dwellTimer.stop();
-            }
-        }
+    // The reveal edge is its own surface (DockEdge.qml, created next to the dock in shell.qml).
+    property bool edgeHovered: false
+    function edgeHover(inside) {
+        edgeHovered = inside;
+        console.info("dock: edge", inside);
+        if (inside) { hideTimer.stop(); if (!shown) dwellTimer.restart(); }
+        else { if (!handleHover.hovered) dwellTimer.stop(); hideTimer.restart(); }
     }
     Timer { id: dwellTimer; interval: Theme.dockRevealDwellMs; onTriggered: dock.shown = true }
     Timer {
         id: hideTimer
         interval: Theme.dockHideDelayMs
-        onTriggered: if (Settings.autohide && !islandHover.hovered && !dock.popupOpen && !dock.keyboardActive) dock.shown = false
+        onTriggered: if (Settings.autohide && !islandHover.hovered && !dock.edgeHovered && !dock.popupOpen && !dock.keyboardActive) dock.shown = false
     }
 
     GlobalShortcut {
@@ -80,6 +82,21 @@ PanelWindow {
     function buttonAt(i) {
         const p = tasks.groups.pinned.length;
         return i < p ? pinnedRepeater.itemAt(i) : otherRepeater.itemAt(i - p);
+    }
+
+    // Hover target around the handle line while the dock is hidden (above the edge surface).
+    Item {
+        id: handleHit
+        width: Theme.dockHandleWidth + Theme.space * 2
+        height: Theme.dockHandleGap + Theme.dockHandleHeight + Theme.space - Theme.dockRevealZone
+        anchors { horizontalCenter: parent.horizontalCenter; bottom: parent.bottom; bottomMargin: Theme.dockRevealZone }
+        HoverHandler {
+            id: handleHover
+            onHoveredChanged: {
+                if (hovered) { hideTimer.stop(); if (!dock.shown) dwellTimer.restart(); }
+                else if (!dock.edgeHovered) dwellTimer.stop();
+            }
+        }
     }
 
     // Handle line: 64×4 capsule, 4 px above the edge; accent when an app needs attention.

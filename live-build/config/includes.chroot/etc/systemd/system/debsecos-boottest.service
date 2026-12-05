@@ -1,0 +1,14 @@
+# CI boot test only (scripts/boot-test.sh). Without the credential or kernel parameter
+# debsecos.boottest this unit does nothing.
+[Unit]
+Description=DebSecOS boot test probe (CI)
+ConditionCredential=|debsecos.boottest
+ConditionKernelCommandLine=|debsecos.boottest
+After=systemd-user-sessions.service
+
+[Service]
+Type=simple
+ExecStart=/usr/lib/debsecos/boottest
+
+[Install]
+WantedBy=multi-user.target

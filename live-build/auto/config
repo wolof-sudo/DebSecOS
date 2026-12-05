@@ -1,12 +1,16 @@
 #!/bin/sh
 set -e
+# dracut (dmsquash-live) looks for LiveOS/squashfs.img by default; live-build puts the image at
+# live/filesystem.squashfs as a plain root tree, which needs an overlayfs overlay. Without these
+# three rd.live.* options the boot hung in the initramfs waiting for /dev/mapper/live-rw
+# (found by the CI boot test, 2026-12-05). boot=live components stays for live-config.
 lb config noauto \
     --distribution trixie \
     --archive-areas "main contrib non-free-firmware" \
     --backports true \
     --debian-installer none \
     --initramfs dracut-live \
-    --bootappend-live "boot=live components rd.live.image root=live:CDLABEL=DebSecOS quiet splash" \
+    --bootappend-live "boot=live components rd.live.image root=live:CDLABEL=DebSecOS rd.live.dir=live rd.live.squashimg=filesystem.squashfs rd.live.overlay.overlayfs=1 quiet splash" \
     --iso-application "DebSecOS" \
     --iso-volume "DebSecOS" \
     --memtest none \

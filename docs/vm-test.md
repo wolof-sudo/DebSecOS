@@ -12,6 +12,15 @@ on first use. Tick "Preload" when starting the workflow for a full image (severa
 The live system starts straight into the desktop (user `user`, password `live`). Everything is lost
 on reboot unless you install.
 
+### Automatic boot test
+
+Every ISO run also boots the new ISO in QEMU/KVM three times (UEFI, BIOS, UEFI with Secure Boot)
+and checks that the live user's Hyprland session and the shell come up (`scripts/boot-test.sh`,
+probe `/usr/lib/debsecos/boottest`, started only by the CI credential `debsecos.boottest`). The run
+summary shows firmware, Secure Boot state, idle RAM, boot time and failed units; the artifact
+`boot-test-<mode>` has the serial log and screenshots. It runs with software rendering, so it says
+nothing about speed or the glass. Secure Boot is reported, not enforced yet.
+
 ## 2. Pick your host
 
 Hyprland needs a working 3D GPU. Without 3D acceleration it falls back to software rendering

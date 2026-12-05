@@ -5,12 +5,12 @@ include <tunables/global>
 
 profile debsecos-mirror /usr/bin/debsecos-mirror flags=(complain) {
   include <abstractions/base>
-  include <abstractions/python>
-  include <abstractions/nameservice>
-  include <abstractions/openssl>
-  include <abstractions/wayland>
-  include <abstractions/dri-common>
-  include <abstractions/gstreamer>
+  include if exists <abstractions/python>
+  include if exists <abstractions/nameservice>
+  include if exists <abstractions/openssl>
+  include if exists <abstractions/wayland>
+  include if exists <abstractions/dri-common>
+  include if exists <abstractions/gstreamer>
 
   /usr/bin/debsecos-mirror r,
   /usr/bin/dash ix,

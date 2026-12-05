@@ -2,7 +2,11 @@
 debsecos-desktop
 live-config
 live-config-systemd
+# live-config creates the live user only with user-setup (a Recommends, and the image is built
+# without Recommends; the CI boot test found no user and greetd failing)
+user-setup
 sudo
+procps
 dbus-user-session
 polkitd
 # graphics: Mesa (GPU and virtio-gpu in VMs), XWayland for X11 apps (Windows programs)
@@ -13,6 +17,9 @@ xwayland
 # VM guest helpers (harmless on real hardware: they start only inside a VM)
 spice-vdagent
 qemu-guest-agent
+# default browser (requirements Don't 3–4: a normal package, removable, not a dependency;
+# the dock pins it). Telemetry and studies off by policy: /etc/firefox{,-esr}/policies
+firefox-esr
 # recommended by debsecos-exe-open (the image is built without Recommends)
 python3-pefile
 icoutils
