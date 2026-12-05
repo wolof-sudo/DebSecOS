@@ -61,6 +61,10 @@ jobs:
           apt-get install -y --no-install-recommends debhelper dpkg-dev python3 qt6-shader-baker qt6-l10n-tools
       - name: Build packages
         run: ./scripts/build-packages.sh
+      - name: AppArmor profiles parse with Debian's abstractions
+        run: |
+          apt-get install -y --no-install-recommends apparmor >/dev/null
+          for p in packages/*/apparmor/*; do apparmor_parser -Q -K "$p" && echo "ok $p"; done
       - uses: actions/upload-artifact@v4
         with:
           name: debs

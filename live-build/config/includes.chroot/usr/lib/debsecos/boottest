@@ -21,10 +21,10 @@ run=/run/user/$uid
 
 # Hyprland session of the live user (greetd initial_session → debsecos-session)
 i=0
-until pgrep -u "$uid" -if hyprland > /dev/null; do
+until pgrep -u "$uid" -x Hyprland > /dev/null; do
     i=$((i + 1)); [ $i -ge 300 ] && break; sleep 1
 done
-if pgrep -u "$uid" -if hyprland > /dev/null; then say hyprland "ok after ${i}s"
+if pgrep -u "$uid" -x Hyprland > /dev/null; then say hyprland "ok after ${i}s"
 else say hyprland FAIL; result=fail; fi
 
 # the shell: its layer surfaces must be on screen
@@ -54,5 +54,15 @@ if [ "$result" = fail ] || [ -n "$(systemctl --failed --no-legend --plain 2>/dev
     for u in $(systemctl --failed --no-legend --plain 2>/dev/null | awk '{print $1}') live-config.service; do
         journalctl -b -u "$u" --no-pager -o cat 2>/dev/null | tail -n 15 | while IFS= read -r l; do say "journal $u: $l"; done
     done
+    # the session itself: Hyprland's own log and crash report, the user's journal
+    for f in "$run"/hypr/*/hyprland.log; do
+        [ -f "$f" ] || continue
+        grep -E "ERR|CRIT|rror" "$f" | head -n 20 | while IFS= read -r l; do say "hyprland.log: $l"; done
+        tail -n 20 "$f" | while IFS= read -r l; do say "hyprland.log tail: $l"; done
+    done
+    for f in /home/"$user"/.cache/hyprland/hyprlandCrashReport*.txt; do
+        [ -f "$f" ] && head -n 30 "$f" | while IFS= read -r l; do say "crash: $l"; done
+    done
+    journalctl -b _UID="$uid" --no-pager -o cat 2>/dev/null | grep -iE "error|fail|hypr|quickshell" | tail -n 30 | while IFS= read -r l; do say "user journal: $l"; done
 fi
 say DONE "$result"
