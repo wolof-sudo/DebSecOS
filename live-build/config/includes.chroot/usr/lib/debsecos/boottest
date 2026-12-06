@@ -93,7 +93,7 @@ shellmem() {
     p=$(pgrep -u "$uid" -x quickshell | head -n 1)
     [ -n "$p" ] || { echo "none"; return; }
     printf '%s threads=%s\n' "$(awk '/^(Rss|Pss_Anon|Pss_File|Pss_Shmem):/ {printf "%s%d ", $1, $2 / 1024}' "/proc/$p/smaps_rollup" 2>/dev/null)" \
-        "$(ls "/proc/$p/task" 2>/dev/null | wc -l)"
+        "$(awk '/^Threads:/ {print $2}' "/proc/$p/status" 2>/dev/null)"
 }
 say ram_shell_default "$(shellmem)"
 for variant in "QSG_RENDER_LOOP=basic" "LP_NUM_THREADS=1" "QSG_RENDER_LOOP=basic LP_NUM_THREADS=1"; do
