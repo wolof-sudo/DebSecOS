@@ -52,4 +52,5 @@ ShellRoot {
     Launcher { id: launcher }
     Prompt { }
     WindowsApps { }
+    LockScreen { }
 }
