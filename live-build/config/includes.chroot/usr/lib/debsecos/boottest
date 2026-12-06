@@ -76,6 +76,11 @@ fi
 sleep 60
 used=$(awk '/^MemTotal:/ {t=$2} /^MemAvailable:/ {a=$2} END {printf "%d", (t - a) / 1024}' /proc/meminfo)
 say ram_idle_mb "$used"
+# where it goes: biggest processes (RSS, MB), shared memory (live overlay tmpfs, GPU buffers), caches
+ps -eo rss=,comm= --sort=-rss | head -n 15 | awk '{printf "%d %s\n", $1 / 1024, $2}' | while read -r mb name; do say "ram_proc $name $mb"; done
+awk '/^(Shmem|Buffers|Cached|SReclaimable|AnonPages|Slab|KernelStack|PageTables|Zswap|SwapTotal|SwapFree):/ {printf "%s %d\n", $1, $2 / 1024}' /proc/meminfo | while read -r k mb; do say "ram_info $k $mb"; done
+df -m --output=target,used -t tmpfs 2>/dev/null | awk 'NR > 1 && $2 > 10' | while read -r t mb; do say "ram_tmpfs $t $mb"; done
+systemctl list-units --type=service --state=running --no-legend --plain 2>/dev/null | awk '{print $1}' | tr '\n' ' ' | { read -r l; say "services $l"; }
 say boot_time "$(systemd-analyze time 2>/dev/null | head -n 1 | sed 's/^Startup finished in //')"
 say failed_units "$(systemctl --failed --no-legend --plain 2>/dev/null | awk '{print $1}' | tr '\n' ' ')"
 # on failure: the journal of what failed, so the CI log shows the reason
