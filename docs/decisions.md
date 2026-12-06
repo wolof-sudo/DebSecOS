@@ -22,6 +22,8 @@
 | D18 | One component set ("Bausteine", docs/components.md): five heights 24/32/40/48/56, click area ≥ 40, tooltip chain, delayed spinner, undo toast instead of questions for reversible actions; Linse = real refraction (displacement), 3 px blur only for readability | Owner request 2026-12-04 (canvas v42) | decided |
 | D19 | Two motion curves: "Keim" cubic-bezier(0.16, 1, 0.3, 1) for open/show/move (150/200/250 ms), "Rückzug" cubic-bezier(0.7, 0, 0.84, 0) for close/hide (100–150 ms), from tokens into QML, Hyprland and Android. No middle-dot chains in UI strings, extra info as a second line (rule 25, CI lint) | Owner decision 2026-12-04 (canvas v44) | decided |
 
+| D20 | Colours from the design token sheet: warm greys and brass accent replace the placeholder palette in tokens, shell icons, Android and the default wallpaper. Brass replaces amber in the 6 accents. Light brass, teal and rose darkened slightly (#8A6A2B → #856629, #167A67 → #167865, #C2416A → #B83E65) because they missed WCAG AA on the warm light ground. New token `warning`; security lights show a dot only when something needs action | Design token sheet (canvas Regel-Check), rule 21 | decided |
+
 ## Open
 
 - Pin the Parrot tools image digest; package grub-btrfs (not in Debian).
