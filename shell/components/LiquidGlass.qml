@@ -32,6 +32,19 @@ Item {
         border.color: Theme.line
     }
 
+    // Overlay without a wallpaper texture (popups, lock screen): plain fill and light edge. The
+    // shader needs a texture; with an empty one Quickshell crashed when the lock screen opened
+    // (boot test 2026-12-06, crash report right after loading the shader for the lock surface).
+    readonly property bool flat: root.state_ === "overlay" && (root.forceOverlay || root.wallpaper === null)
+    Rectangle {
+        anchors.fill: parent
+        visible: root.flat
+        radius: root.radius
+        color: Qt.rgba(Theme.glassTint.r, Theme.glassTint.g, Theme.glassTint.b, Theme.glassFillAlpha)
+        border.width: 1
+        border.color: Qt.rgba(1, 1, 1, Theme.glassHighlight / 2)
+    }
+
     // Own copy of the wallpaper: a Qt Quick item can only be drawn in one window, and every
     // glass surface lives in its own layer-shell window (found in the demo VM: "Cannot use
     // same item on different windows"). Image is a texture provider, so it stays hidden.
@@ -49,7 +62,7 @@ Item {
 
     ShaderEffect {
         anchors.fill: parent
-        visible: root.state_ !== "opaque"
+        visible: root.state_ !== "opaque" && !root.flat
         blending: root.state_ === "overlay"
         property variant source: wallpaperCopy
         readonly property point origin: root.screenPos
