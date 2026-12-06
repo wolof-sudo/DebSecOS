@@ -86,6 +86,26 @@ df -m --output=target,used -t tmpfs 2>/dev/null | awk 'NR > 1 && $2 > 10' | whil
 systemctl list-units --type=service --state=running --no-legend --plain 2>/dev/null | awk '{print $1}' | tr '\n' ' ' | { read -r l; say "services $l"; }
 say boot_time "$(systemd-analyze time 2>/dev/null | head -n 1 | sed 's/^Startup finished in //')"
 say failed_units "$(systemctl --failed --no-legend --plain 2>/dev/null | awk '{print $1}' | tr '\n' ' ')"
+
+# RAM experiment (report only, never fails the test): the shell's memory by kind, then the shell
+# restarted with other Qt/Mesa settings to see what its 500 MB are made of.
+shellmem() {
+    p=$(pgrep -u "$uid" -x quickshell | head -n 1)
+    [ -n "$p" ] || { echo "none"; return; }
+    printf '%s threads=%s\n' "$(awk '/^(Rss|Pss_Anon|Pss_File|Pss_Shmem):/ {printf "%s%d ", $1, $2 / 1024}' "/proc/$p/smaps_rollup" 2>/dev/null)" \
+        "$(ls "/proc/$p/task" 2>/dev/null | wc -l)"
+}
+say ram_shell_default "$(shellmem)"
+for variant in "QSG_RENDER_LOOP=basic" "LP_NUM_THREADS=1" "QSG_RENDER_LOOP=basic LP_NUM_THREADS=1"; do
+    pkill -u "$uid" -x quickshell; sleep 2
+    hypr dispatch exec "env $variant quickshell -p /usr/share/debsecos/shell" > /dev/null
+    i=0
+    while [ $i -lt 30 ]; do hypr layers -j | grep -q '"debsecos-dock"' && break; i=$((i + 1)); sleep 1; done
+    sleep 30
+    say "ram_shell_variant $variant: $(shellmem)"
+done
+pkill -u "$uid" -x quickshell; sleep 2
+hypr dispatch exec "quickshell -p /usr/share/debsecos/shell" > /dev/null
 # on failure: the journal of what failed, so the CI log shows the reason
 if [ "$result" = fail ] || [ -n "$(systemctl --failed --no-legend --plain 2>/dev/null)" ]; then
     for u in $(systemctl --failed --no-legend --plain 2>/dev/null | awk '{print $1}') live-config.service; do
