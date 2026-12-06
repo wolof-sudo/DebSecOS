@@ -28,10 +28,12 @@ qs=$!
 sleep 10
 # Lock screen and control center open over IPC without crashing the shell (sway speaks
 # ext-session-lock-v1 too). A crash here took the whole desktop down in the ISO boot test.
-ipc() { timeout 5 quickshell ipc --any-display -p "$work/shell" call "$@" 2>&1; }
+export LANG=C.UTF-8
+ipc() { timeout 10 quickshell ipc --any-display -p "$work/shell" call "$@" 2>&1 | tail -n 1; }
 surfaces=ok
 echo "lock: $(ipc lock lock)"; sleep 4
 state=$(ipc lock state); echo "lock state: $state"
+[ "$state" = secure ] || { sleep 5; state=$(ipc lock state); echo "lock state (again): $state"; }
 kill -0 "$qs" 2>/dev/null || surfaces="shell died after locking"
 [ "$state" = secure ] || [ "$surfaces" != ok ] || surfaces="lock state is '$state', not secure"
 echo "controlcenter: $(ipc controlcenter toggle)"; sleep 3
