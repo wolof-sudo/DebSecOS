@@ -46,7 +46,10 @@ say configerrors "$(hypr configerrors | tr '\n' ' ' | head -c 300)"
 # lock screen: lock over IPC, then scripts/boot-test.sh types a wrong password and the live
 # password ("live") over QMP. Passes when the lock covers the screen, the wrong password is
 # refused (failures = 1) and the right one unlocks.
-qs() { runuser -u "$user" -- env XDG_RUNTIME_DIR="$run" quickshell ipc -p /usr/share/debsecos/shell call "$@" 2>/dev/null | tr -d '\r'; }
+# quickshell ipc only finds instances on the same Wayland display (it said "No running instances
+# ... on the current display" without WAYLAND_DISPLAY)
+wl=$(find "$run" -maxdepth 1 -name 'wayland-*' -type s -printf "%f\n" 2>/dev/null | head -n 1)
+qs() { runuser -u "$user" -- env XDG_RUNTIME_DIR="$run" WAYLAND_DISPLAY="$wl" quickshell ipc -p /usr/share/debsecos/shell call "$@" 2>/dev/null | tr -d '\r'; }
 if [ "$result" = ok ]; then
     qs lock lock > /dev/null
     i=0; st=""
