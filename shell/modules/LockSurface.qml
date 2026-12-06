@@ -65,7 +65,14 @@ WlSessionLockSurface {
                 width: Theme.space * 48                       // 384
                 height: content.implicitHeight + Theme.space * 7   // 32 top, 24 bottom
 
-                LiquidGlass { anchors.fill: parent; radius: Theme.radiusCard; forceOverlay: true }
+                // Plain glass fill: a ShaderEffect inside the lock surface crashed Quickshell 0.3
+                // (reproduced under sway in the shell-load CI job)
+                Rectangle {
+                    anchors.fill: parent
+                    radius: Theme.radiusCard
+                    color: Qt.rgba(Theme.glassTint.r, Theme.glassTint.g, Theme.glassTint.b, Theme.glassFillAlpha)
+                    border { width: 1; color: Qt.rgba(1, 1, 1, Theme.glassHighlight / 2) }
+                }
 
                 ColumnLayout {
                     id: content
