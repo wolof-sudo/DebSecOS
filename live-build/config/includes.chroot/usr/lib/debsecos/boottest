@@ -62,7 +62,15 @@ if [ "$result" = ok ]; then
     else
         say lock FAIL; result=fail
         say "quickshell processes: $(pgrep -u "$uid" -a quickshell | tr '\n' ';')"
-        runuser -u "$user" -- env XDG_RUNTIME_DIR="$run" quickshell list --all --any-display 2>&1 | head -n 20 | while IFS= read -r l; do say "qs list: $l"; done
+        # the shell crashed: quickshell keeps a report and its log per crashed instance
+        for d in /home/"$user"/.cache/quickshell/crashes/*/ "$run"/quickshell/crashes/*/; do
+            [ -d "$d" ] || continue
+            for f in "$d"*.txt "$d"*.log; do [ -f "$f" ] && tail -n 40 "$f" | while IFS= read -r l; do say "qs crash $(basename "$f"): $l"; done; done
+            for f in "$d"*.qslog; do
+                [ -f "$f" ] && runuser -u "$user" -- quickshell log "$f" 2>&1 | grep -E "WARN|ERROR|FATAL|rror" | tail -n 30 | while IFS= read -r l; do say "qs log: $l"; done
+            done
+        done
+        find /home/"$user"/.cache/quickshell "$run"/quickshell -maxdepth 3 2>/dev/null | head -n 30 | while IFS= read -r l; do say "qs files: $l"; done
     fi
 fi
 
