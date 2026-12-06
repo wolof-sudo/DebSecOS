@@ -63,6 +63,15 @@ if [ "$result" = ok ]; then
     fi
 fi
 
+# control center: opens over IPC as its own layer surface, then closes again
+if [ "$result" = ok ]; then
+    qs controlcenter toggle > /dev/null
+    i=0; ccl=""
+    while [ $i -lt 10 ]; do ccl=$(hypr layers -j | grep -o '"debsecos-controlcenter"'); [ -n "$ccl" ] && break; i=$((i + 1)); sleep 1; done
+    if [ -n "$ccl" ]; then say controlcenter open; sleep 6; else say controlcenter FAIL; result=fail; fi
+    qs controlcenter toggle > /dev/null
+fi
+
 # idle memory after the desktop has settled (roadmap phase 1 gate: < 600 MB)
 sleep 60
 used=$(awk '/^MemTotal:/ {t=$2} /^MemAvailable:/ {a=$2} END {printf "%d", (t - a) / 1024}' /proc/meminfo)

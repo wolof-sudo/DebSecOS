@@ -17,6 +17,9 @@ Singleton {
     // Number of open shell popups (launcher, control center, dock lists). The dock turns opaque
     // while one is open, so never more than 3 glass surfaces are visible (rule 22, dock proposal).
     property int openPopups: 0
+    // Control center: name of the screen it is open on, "" = closed
+    property string controlCenterScreen: ""
+    function toggleControlCenter(screenName) { controlCenterScreen = controlCenterScreen === screenName ? "" : screenName; }
 
     // Activity Capsule (rules 11–16): status word/number and open state, set over IPC
     property string capsuleStatus: ""

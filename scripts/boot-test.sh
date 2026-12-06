@@ -53,6 +53,7 @@ until grep -aq "BOOTTEST DONE" "$serial"; do
         typekeys w r o n g ret; sleep 6; shot lock-wrong
         typekeys l i v e ret; sleep 4; shot unlocked
     fi
+    if [ $typed = 1 ] && grep -aq "BOOTTEST controlcenter open" "$serial"; then typed=2; sleep 1; shot controlcenter; fi
     kill -0 $qemu 2>/dev/null || { echo "QEMU exited early" >&2; break; }
     [ $SECONDS -lt $deadline ] || { echo "timeout: no BOOTTEST DONE after 15 min" >&2; break; }
     [ $((SECONDS % 60)) -lt 5 ] && shot "t$SECONDS"

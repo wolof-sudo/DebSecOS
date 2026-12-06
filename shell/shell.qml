@@ -4,6 +4,7 @@ import QtQuick
 import Quickshell
 import Quickshell.Io
 import Quickshell.Wayland
+import Quickshell.Hyprland
 import "components"
 import "modules"
 
@@ -38,6 +39,7 @@ ShellRoot {
             Capsule { screen: perScreen.modelData; wallpaper: wallpaper }
             Dock { id: dock; screen: perScreen.modelData; wallpaper: wallpaper }
             DockEdge { dock: dock }
+            ControlCenter { modelData: perScreen.modelData }
         }
     }
 
@@ -47,6 +49,12 @@ ShellRoot {
         function status(text: string): void { Settings.capsuleStatus = text; if (text === "") Settings.capsuleOpen = false; }
         function open(): void { Settings.capsuleOpen = true; }
         function close(): void { Settings.capsuleOpen = false; }
+    }
+
+    GlobalShortcut { name: "controlcenter"; onPressed: Settings.toggleControlCenter(Hyprland.focusedMonitor ? Hyprland.focusedMonitor.name : "") }
+    IpcHandler {
+        target: "controlcenter"
+        function toggle(): void { Settings.toggleControlCenter(Hyprland.focusedMonitor ? Hyprland.focusedMonitor.name : ""); }
     }
 
     Launcher { id: launcher }
