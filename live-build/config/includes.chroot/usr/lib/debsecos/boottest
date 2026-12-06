@@ -49,9 +49,13 @@ say font_sans "$font hintstyle=$(fc-match -f '%{hintstyle}' sans-serif 2>/dev/nu
 say font_mono "$(fc-match -f '%{family[0]}' monospace 2>/dev/null)"
 scheme=$(GSETTINGS_BACKEND=memory gsettings get org.gnome.desktop.interface color-scheme 2>/dev/null)
 say gtk "$scheme $(GSETTINGS_BACKEND=memory gsettings get org.gnome.desktop.interface font-name 2>/dev/null) $(GSETTINGS_BACKEND=memory gsettings get org.gnome.desktop.interface cursor-theme 2>/dev/null)"
-hpid=$(pgrep -u "$uid" -x Hyprland | head -n 1)
-cursor=$(tr '\0' '\n' < "/proc/$hpid/environ" 2>/dev/null | grep -E '^(XCURSOR_THEME|QT_QPA_PLATFORMTHEME)=' | tr '\n' ' ')
-say session_env "${cursor:-none}"
+# Hyprland's env= lines reach its children only (/proc/<Hyprland>/environ shows its start
+# environment), so read the shell's: cursor theme set, qt6ct kept away from the shell
+qpid=$(pgrep -u "$uid" -x quickshell | head -n 1)
+qenv=$(tr '\0' '\n' < "/proc/$qpid/environ" 2>/dev/null | grep -E '^(XCURSOR_THEME|XCURSOR_SIZE|QT_QPA_PLATFORMTHEME)=' | tr '\n' ' ')
+say shell_env "${qenv:-none}"
+cursor=""
+case "$qenv" in *XCURSOR_THEME=Adwaita*QT_QPA_PLATFORMTHEME*|*QT_QPA_PLATFORMTHEME*XCURSOR_THEME=Adwaita*) ;; *XCURSOR_THEME=Adwaita*) cursor=ok ;; esac
 skel=""
 for f in .config/qt6ct/qt6ct.conf .config/gtk-4.0/gtk.css .config/foot/foot.ini; do [ -f "/home/$user/$f" ] || skel="$skel $f"; done
 say skel_missing "${skel:-none}"
