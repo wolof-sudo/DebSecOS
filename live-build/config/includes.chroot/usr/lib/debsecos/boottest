@@ -105,7 +105,7 @@ shellmem() {
         "$(awk '/^Threads:/ {print $2}' "/proc/$p/status" 2>/dev/null)"
 }
 say ram_shell_default "$(shellmem)"
-for variant in "QSG_RENDER_LOOP=basic" "LP_NUM_THREADS=1" "QSG_RENDER_LOOP=basic LP_NUM_THREADS=1"; do
+for variant in "QSG_RENDER_LOOP=threaded" "QSG_RENDER_LOOP=basic LP_NUM_THREADS=1"; do
     pkill -u "$uid" -x quickshell; sleep 2
     hypr dispatch exec "env $variant quickshell -p /usr/share/debsecos/shell" > /dev/null
     i=0
@@ -114,7 +114,7 @@ for variant in "QSG_RENDER_LOOP=basic" "LP_NUM_THREADS=1" "QSG_RENDER_LOOP=basic
     say "ram_shell_variant $variant: $(shellmem)"
 done
 pkill -u "$uid" -x quickshell; sleep 2
-hypr dispatch exec "quickshell -p /usr/share/debsecos/shell" > /dev/null
+hypr dispatch exec "env QSG_RENDER_LOOP=basic quickshell -p /usr/share/debsecos/shell" > /dev/null
 # on failure: the journal of what failed, so the CI log shows the reason
 if [ "$result" = fail ] || [ -n "$(systemctl --failed --no-legend --plain 2>/dev/null)" ]; then
     for u in $(systemctl --failed --no-legend --plain 2>/dev/null | awk '{print $1}') live-config.service; do
