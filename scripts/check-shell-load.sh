@@ -23,7 +23,20 @@ for _ in $(seq 50); do
 done
 export WAYLAND_DISPLAY
 export QT_QPA_PLATFORM=wayland
-timeout 20 quickshell -p "$work/shell" > "$work/qs.log" 2>&1
+quickshell -p "$work/shell" > "$work/qs.log" 2>&1 &
+qs=$!
+sleep 10
+# Lock screen and control center open over IPC without crashing the shell (sway speaks
+# ext-session-lock-v1 too). A crash here took the whole desktop down in the ISO boot test.
+ipc() { timeout 5 quickshell ipc --any-display -p "$work/shell" call "$@" 2>&1; }
+surfaces=ok
+echo "lock: $(ipc lock lock)"; sleep 4
+state=$(ipc lock state); echo "lock state: $state"
+kill -0 "$qs" 2>/dev/null || surfaces="shell died after locking"
+[ "$state" = secure ] || [ "$surfaces" != ok ] || surfaces="lock state is '$state', not secure"
+echo "controlcenter: $(ipc controlcenter toggle)"; sleep 3
+kill -0 "$qs" 2>/dev/null || [ "$surfaces" != ok ] || surfaces="shell died after opening the control center"
+kill "$qs" 2>/dev/null; wait "$qs" 2>/dev/null
 kill "$sway" 2>/dev/null
 cat "$work/qs.log"; echo "== sway"; tail -n 20 "$work/sway.log"
 if grep -q "Failed to load configuration" "$work/qs.log" || ! [ -s "$work/qs.log" ]; then
@@ -32,4 +45,9 @@ fi
 # runtime QML problems that do not stop loading but break a surface
 if grep -E "Cannot use same item on different windows|is not a type|ReferenceError|TypeError" "$work/qs.log"; then
     echo "shell has runtime QML errors" >&2; exit 1
+fi
+if [ "$surfaces" != ok ]; then
+    echo "$surfaces" >&2
+    find "$XDG_RUNTIME_DIR" "$HOME/.cache/quickshell/crashes" -name report.txt 2>/dev/null | while read -r f; do echo "== $f"; tail -n 40 "$f"; done
+    exit 1
 fi
