@@ -32,9 +32,8 @@ Item {
         border.color: Theme.line
     }
 
-    // Overlay without a wallpaper texture (popups, lock screen): plain fill and light edge. The
-    // shader needs a texture; with an empty one Quickshell crashed when the lock screen opened
-    // (boot test 2026-12-06, crash report right after loading the shader for the lock surface).
+    // Overlay without a wallpaper texture (popups, lock screen): plain fill and light edge. There
+    // is nothing to refract, so the shader would only cost a render pass.
     readonly property bool flat: root.state_ === "overlay" && (root.forceOverlay || root.wallpaper === null)
     Rectangle {
         anchors.fill: parent

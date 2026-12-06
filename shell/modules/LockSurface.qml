@@ -47,7 +47,7 @@ WlSessionLockSurface {
             }
             Timer {
                 interval: 10000; repeat: true; triggeredOnStart: true
-                running: surface.visible
+                running: true      // not surface.visible: reading it while the surface is created crashes Quickshell 0.3 (null window, gdb in shell-load CI)
                 onTriggered: {
                     const now = new Date();
                     time.text = Qt.formatTime(now, Qt.locale().timeFormat(Locale.ShortFormat));
@@ -65,14 +65,7 @@ WlSessionLockSurface {
                 width: Theme.space * 48                       // 384
                 height: content.implicitHeight + Theme.space * 7   // 32 top, 24 bottom
 
-                // Plain glass fill: a ShaderEffect inside the lock surface crashed Quickshell 0.3
-                // (reproduced under sway in the shell-load CI job)
-                Rectangle {
-                    anchors.fill: parent
-                    radius: Theme.radiusCard
-                    color: Qt.rgba(Theme.glassTint.r, Theme.glassTint.g, Theme.glassTint.b, Theme.glassFillAlpha)
-                    border { width: 1; color: Qt.rgba(1, 1, 1, Theme.glassHighlight / 2) }
-                }
+                LiquidGlass { anchors.fill: parent; radius: Theme.radiusCard; forceOverlay: true }
 
                 ColumnLayout {
                     id: content
