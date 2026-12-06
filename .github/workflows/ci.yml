@@ -49,6 +49,8 @@ jobs:
             libgl1-mesa-dri fonts-dejavu-core gdb >/dev/null
       - name: Load the shell
         run: scripts/check-shell-load.sh
+      - name: Shell memory by module (report only)
+        run: scripts/shell-ram.sh
 
   packages:
     runs-on: ubuntu-latest
