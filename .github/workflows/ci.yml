@@ -46,7 +46,7 @@ jobs:
           apt-get update -q
           apt-get install -y -q --no-install-recommends quickshell qt6-wayland qml6-module-qtquick-controls \
             qml6-module-qtquick-dialogs qml6-module-qtquick-layouts qt6-shader-baker python3 sway \
-            libgl1-mesa-dri fonts-dejavu-core >/dev/null
+            libgl1-mesa-dri fonts-dejavu-core gdb >/dev/null
       - name: Load the shell
         run: scripts/check-shell-load.sh
 

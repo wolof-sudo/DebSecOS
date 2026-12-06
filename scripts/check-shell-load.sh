@@ -26,6 +26,12 @@ export QT_QPA_PLATFORM=wayland
 quickshell -p "$work/shell" > "$work/qs.log" 2>&1 &
 qs=$!
 sleep 10
+# with gdb installed (CI): a backtrace if the shell crashes in the checks below
+if command -v gdb > /dev/null; then
+    gdb -p "$qs" -batch -ex "set pagination off" -ex "handle SIGPIPE nostop noprint" -ex continue \
+        -ex "thread apply all bt 25" > "$work/gdb.log" 2>&1 &
+    sleep 3
+fi
 # Lock screen and control center open over IPC without crashing the shell (sway speaks
 # ext-session-lock-v1 too). A crash here took the whole desktop down in the ISO boot test.
 export LANG=C.UTF-8
@@ -50,6 +56,7 @@ if grep -E "Cannot use same item on different windows|is not a type|ReferenceErr
 fi
 if [ "$surfaces" != ok ]; then
     echo "$surfaces" >&2
+    [ -f "$work/gdb.log" ] && { echo "== gdb"; grep -v "^\[New Thread\|^\[Thread\|^Downloading\|^warning:" "$work/gdb.log" | head -n 200; }
     find "$XDG_RUNTIME_DIR" "$HOME/.cache/quickshell/crashes" -name report.txt 2>/dev/null | while read -r f; do echo "== $f"; tail -n 40 "$f"; done
     exit 1
 fi
