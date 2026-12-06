@@ -15,6 +15,7 @@ Principle: secure by default, without nagging. Everything here is on after insta
 | 8 | **Firewall on** | nftables, input policy drop, no open ports. "Allow on this network" adds only the current subnet, remembered per NetworkManager connection (used by phone mirroring: TCP 47100, mDNS). | `debsecos-firewall` |
 | 9 | **Security panel** | Four lights: encrypted, updates, firewall, Secure Boot (`debsecos-security status --json`, once a minute). | `SecurityLights.qml` |
 | 10 | **No telemetry, no account; AppArmor on** | Debian enables AppArmor by default; DebSecOS adds profiles for its own tools (mirror receiver, starting in complain mode). | `apparmor.d/` |
+| 11 | **Lock screen** | In the shell (Quickshell `WlSessionLock`, ext-session-lock-v1), password checked by PAM (`shell/pam/debsecos-lock`, pam_unix only). Locks on Super+L, after 5 min idle (not on the live system), on `loginctl lock-session` and before sleep (logind delay inhibitor, so nothing shows on wake). Screens go dark 1 min after locking. If the shell dies while locked, Hyprland keeps the screen covered. Boot test: lock, wrong password refused, right one unlocks. | `LockScreen.qml`, `LockSurface.qml` |
 
 Not in v1 (on purpose): signed UKI boot chain, Qubes-style VMs.
 
@@ -27,5 +28,6 @@ Not in v1 (on purpose): signed UKI boot chain, Qubes-style VMs.
 - **Network scans from the container:** rootless containers have no raw sockets on the host network, so nmap falls back to unprivileged scans there. Host nmap (Debian) is used for "Devices on this network".
 - **Tools image size:** the preloaded Parrot image adds several GB to the ISO. Pin it to a digest before release.
 - **Flatpak** runtimes cost 1–2 GB disk; this is the price of sandboxed apps.
+- **Lock screen:** fingerprint/smartcard are not wired (pam_unix only); a second PAM question (e.g. expired password) aborts instead of asking. Locking before sleep relies on `gdbus monitor` seeing logind's PrepareForSleep.
 - **Screen sharing indicator** matches PipeWire "Video/Source" streams; to verify with xdg-desktop-portal-hyprland.
 - The researcher could not read the Debian wiki pages on Secure Boot and AppArmor; the facts used here (shim-signed, AppArmor default since Debian 10) are well known but should be re-checked when building.

@@ -43,12 +43,78 @@ say layers "${layers:-none}"
 case "$layers" in *debsecos-bar*debsecos-dock*) say shell ok ;; *) say shell FAIL; result=fail ;; esac
 say configerrors "$(hypr configerrors | tr '\n' ' ' | head -c 300)"
 
+# lock screen: lock over IPC, then scripts/boot-test.sh types a wrong password and the live
+# password ("live") over QMP. Passes when the lock covers the screen, the wrong password is
+# refused (failures = 1) and the right one unlocks.
+# quickshell ipc only matches instances on the current Wayland display ("No running instances")
+qs() { runuser -u "$user" -- env XDG_RUNTIME_DIR="$run" quickshell ipc --any-display -p /usr/share/debsecos/shell call "$@" 2>/dev/null | tr -d '\r'; }
+if [ "$result" = ok ]; then
+    qs lock lock > /dev/null
+    i=0; st=""
+    while [ $i -lt 20 ]; do st=$(qs lock state); [ "$st" = secure ] && break; i=$((i + 1)); sleep 1; done
+    say lock_state "${st:-none}"
+    if [ "$st" = secure ]; then
+        i=0
+        while [ $i -lt 120 ]; do st=$(qs lock state); [ "$st" = unlocked ] && break; i=$((i + 1)); sleep 1; done
+        fails=$(qs lock failures)
+        say lock_failures "${fails:-none}"
+        if [ "$st" = unlocked ] && [ "$fails" = 1 ]; then say lock ok; else say lock FAIL; result=fail; fi
+    else
+        say lock FAIL; result=fail
+        say "quickshell processes: $(pgrep -u "$uid" -a quickshell | tr '\n' ';')"
+        # the shell crashed: quickshell keeps a report and its log per crashed instance
+        for d in /home/"$user"/.cache/quickshell/crashes/*/ "$run"/quickshell/crashes/*/; do
+            [ -d "$d" ] || continue
+            for f in "$d"*.txt "$d"*.log; do [ -f "$f" ] && tail -n 40 "$f" | while IFS= read -r l; do say "qs crash $(basename "$f"): $l"; done; done
+            for f in "$d"*.qslog; do
+                [ -f "$f" ] && runuser -u "$user" -- quickshell log "$f" 2>&1 | grep -E "WARN|ERROR|FATAL|rror" | tail -n 30 | while IFS= read -r l; do say "qs log: $l"; done
+            done
+        done
+        find /home/"$user"/.cache/quickshell "$run"/quickshell -maxdepth 3 2>/dev/null | head -n 30 | while IFS= read -r l; do say "qs files: $l"; done
+    fi
+fi
+
+# control center: opens over IPC as its own layer surface, then closes again
+if [ "$result" = ok ]; then
+    qs controlcenter toggle > /dev/null
+    i=0; ccl=""
+    while [ $i -lt 10 ]; do ccl=$(hypr layers -j | grep -o '"debsecos-controlcenter"'); [ -n "$ccl" ] && break; i=$((i + 1)); sleep 1; done
+    if [ -n "$ccl" ]; then say controlcenter open; sleep 6; else say controlcenter FAIL; result=fail; fi
+    qs controlcenter toggle > /dev/null
+fi
+
 # idle memory after the desktop has settled (roadmap phase 1 gate: < 600 MB)
 sleep 60
 used=$(awk '/^MemTotal:/ {t=$2} /^MemAvailable:/ {a=$2} END {printf "%d", (t - a) / 1024}' /proc/meminfo)
 say ram_idle_mb "$used"
+# where it goes: biggest processes (RSS, MB), shared memory (live overlay tmpfs, GPU buffers), caches
+ps -eo rss=,comm= --sort=-rss | head -n 15 | awk '{printf "%d %s\n", $1 / 1024, $2}' | while read -r mb name; do say "ram_proc $name $mb"; done
+awk '/^(Shmem|Buffers|Cached|SReclaimable|AnonPages|Slab|KernelStack|PageTables|Zswap|SwapTotal|SwapFree):/ {printf "%s %d\n", $1, $2 / 1024}' /proc/meminfo | while read -r k mb; do say "ram_info $k $mb"; done
+df -m --output=target,used -t tmpfs 2>/dev/null | awk 'NR > 1 && $2 > 10' | while read -r t mb; do say "ram_tmpfs $t $mb"; done
+systemctl list-units --type=service --state=running --no-legend --plain 2>/dev/null | awk '{print $1}' | tr '\n' ' ' | { read -r l; say "services $l"; }
 say boot_time "$(systemd-analyze time 2>/dev/null | head -n 1 | sed 's/^Startup finished in //')"
 say failed_units "$(systemctl --failed --no-legend --plain 2>/dev/null | awk '{print $1}' | tr '\n' ' ')"
+
+# RAM experiment (report only, never fails the test): the shell's memory by kind, then the shell
+# restarted with other Qt/Mesa settings to see what its 500 MB are made of.
+shellmem() {
+    # the biggest quickshell process (quickshell also runs a small crash-guard process)
+    p=$(ps -u "$uid" -o pid=,rss=,comm= | awk '$3 == "quickshell"' | sort -k2 -n | tail -n 1 | awk '{print $1}')
+    [ -n "$p" ] || { echo "none"; return; }
+    printf '%s threads=%s\n' "$(awk '/^(Rss|Pss_Anon|Pss_File|Pss_Shmem):/ {printf "%s%d ", $1, $2 / 1024}' "/proc/$p/smaps_rollup" 2>/dev/null)" \
+        "$(awk '/^Threads:/ {print $2}' "/proc/$p/status" 2>/dev/null)"
+}
+say ram_shell_default "$(shellmem)"
+for variant in "QSG_RENDER_LOOP=threaded" "QSG_RENDER_LOOP=basic LP_NUM_THREADS=1"; do
+    pkill -u "$uid" -x quickshell; sleep 2
+    hypr dispatch exec "env $variant quickshell -p /usr/share/debsecos/shell" > /dev/null
+    i=0
+    while [ $i -lt 30 ]; do hypr layers -j | grep -q '"debsecos-dock"' && break; i=$((i + 1)); sleep 1; done
+    sleep 30
+    say "ram_shell_variant $variant: $(shellmem)"
+done
+pkill -u "$uid" -x quickshell; sleep 2
+hypr dispatch exec "env QSG_RENDER_LOOP=basic quickshell -p /usr/share/debsecos/shell" > /dev/null
 # on failure: the journal of what failed, so the CI log shows the reason
 if [ "$result" = fail ] || [ -n "$(systemctl --failed --no-legend --plain 2>/dev/null)" ]; then
     for u in $(systemctl --failed --no-legend --plain 2>/dev/null | awk '{print $1}') live-config.service; do

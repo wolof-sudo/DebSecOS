@@ -4,6 +4,7 @@ import QtQuick
 import Quickshell
 import Quickshell.Io
 import Quickshell.Wayland
+import Quickshell.Hyprland
 import "components"
 import "modules"
 
@@ -28,6 +29,8 @@ ShellRoot {
                     id: wallpaper
                     anchors.fill: parent
                     source: "file:///usr/share/debsecos/wallpapers/default.png"
+                    // decode at screen size, not at the file's 2560×1440 (scripts/shell-ram.sh)
+                    sourceSize: Qt.size(width, height)
                     fillMode: Image.PreserveAspectCrop
                     asynchronous: true
                     cache: false
@@ -38,6 +41,7 @@ ShellRoot {
             Capsule { screen: perScreen.modelData; wallpaper: wallpaper }
             Dock { id: dock; screen: perScreen.modelData; wallpaper: wallpaper }
             DockEdge { dock: dock }
+            ControlCenter { modelData: perScreen.modelData }
         }
     }
 
@@ -49,7 +53,14 @@ ShellRoot {
         function close(): void { Settings.capsuleOpen = false; }
     }
 
+    GlobalShortcut { name: "controlcenter"; onPressed: Settings.toggleControlCenter(Hyprland.focusedMonitor ? Hyprland.focusedMonitor.name : "") }
+    IpcHandler {
+        target: "controlcenter"
+        function toggle(): void { Settings.toggleControlCenter(Hyprland.focusedMonitor ? Hyprland.focusedMonitor.name : ""); }
+    }
+
     Launcher { id: launcher }
     Prompt { }
     WindowsApps { }
+    LockScreen { }
 }

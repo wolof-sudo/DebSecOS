@@ -7,3 +7,6 @@ TaskbarModel 1.0 TaskbarModel.qml
 Prompt 1.0 Prompt.qml
 WindowsApps 1.0 WindowsApps.qml
 DockEdge 1.0 DockEdge.qml
+LockScreen 1.0 LockScreen.qml
+LockSurface 1.0 LockSurface.qml
+ControlCenter 1.0 ControlCenter.qml

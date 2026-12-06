@@ -32,6 +32,18 @@ Item {
         border.color: Theme.line
     }
 
+    // Overlay without a wallpaper texture (popups, lock screen): plain fill and light edge. There
+    // is nothing to refract, so the shader would only cost a render pass.
+    readonly property bool flat: root.state_ === "overlay" && (root.forceOverlay || root.wallpaper === null)
+    Rectangle {
+        anchors.fill: parent
+        visible: root.flat
+        radius: root.radius
+        color: Qt.rgba(Theme.glassTint.r, Theme.glassTint.g, Theme.glassTint.b, Theme.glassFillAlpha)
+        border.width: 1
+        border.color: Qt.rgba(1, 1, 1, Theme.glassHighlight / 2)
+    }
+
     // Own copy of the wallpaper: a Qt Quick item can only be drawn in one window, and every
     // glass surface lives in its own layer-shell window (found in the demo VM: "Cannot use
     // same item on different windows"). Image is a texture provider, so it stays hidden.
@@ -41,7 +53,9 @@ Item {
         source: root.wallpaper && !root.forceOverlay ? root.wallpaper.source : ""
         width: root.wallpaper ? root.wallpaper.width : 1
         height: root.wallpaper ? root.wallpaper.height : 1
-        sourceSize: Qt.size(width, height)
+        // Half resolution: the shader blurs (3 px) and displaces this copy anyway; one copy per
+        // glass window (scripts/shell-ram.sh)
+        sourceSize: Qt.size(Math.ceil(width / 2), Math.ceil(height / 2))
         fillMode: Image.PreserveAspectCrop
         asynchronous: true
         cache: true
@@ -49,7 +63,7 @@ Item {
 
     ShaderEffect {
         anchors.fill: parent
-        visible: root.state_ !== "opaque"
+        visible: root.state_ !== "opaque" && !root.flat
         blending: root.state_ === "overlay"
         property variant source: wallpaperCopy
         readonly property point origin: root.screenPos

@@ -8,6 +8,7 @@ Rules-Requires-Root: no
 
 Package: debsecos-shell
 Architecture: all
-Depends: ${misc:Depends}, quickshell, qt6-wayland, debsecos-theme, qml6-module-qtquick-controls, qml6-module-qtquick-dialogs
+Depends: ${misc:Depends}, quickshell, qt6-wayland, debsecos-theme, qml6-module-qtquick-controls, qml6-module-qtquick-dialogs,
+ libglib2.0-bin, systemd, network-manager, upower, brightnessctl
 Description: DebSecOS desktop shell
  Quickshell configuration: bar, Activity Capsule, launcher, control center.

@@ -4,6 +4,7 @@ import QtQuick.Layouts
 import Quickshell
 import Quickshell.Hyprland
 import Quickshell.Wayland
+import Quickshell.Services.UPower
 import "../components"
 
 PanelWindow {
@@ -59,9 +60,15 @@ PanelWindow {
             visible: SecurityState.rebootRequired
             size: Theme.sizeInline
         }
-        IconButton { size: Theme.sizeInline; iconName: "wifi"; label: qsTr("Network") }
-        IconButton { size: Theme.sizeInline; iconName: "volume"; label: qsTr("Sound") }
-        IconButton { size: Theme.sizeInline; iconName: "battery"; label: qsTr("Battery") }
+        // Status icons open the control center on this screen
+        IconButton { size: Theme.sizeInline; iconName: "wifi"; label: qsTr("Network"); onClicked: Settings.toggleControlCenter(bar.screen.name) }
+        IconButton { size: Theme.sizeInline; iconName: "volume"; label: qsTr("Sound"); onClicked: Settings.toggleControlCenter(bar.screen.name) }
+        IconButton {
+            size: Theme.sizeInline; iconName: "battery"
+            visible: UPower.displayDevice !== null && UPower.displayDevice.isLaptopBattery
+            label: visible ? qsTr("Battery %1 %").arg(Math.round(UPower.displayDevice.percentage <= 1 ? UPower.displayDevice.percentage * 100 : UPower.displayDevice.percentage)) : ""
+            onClicked: Settings.toggleControlCenter(bar.screen.name)
+        }
 
         Text {
             id: clock

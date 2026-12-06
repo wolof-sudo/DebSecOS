@@ -43,8 +43,17 @@ shot() { qmp "{\"execute\":\"screendump\",\"arguments\":{\"filename\":\"$out/$mo
 sleep 10; shot menu
 for _ in 1 2 3 4 5 6; do qmp '{"execute":"human-monitor-command","arguments":{"command-line":"sendkey ret"}}'; sleep 5; done
 
+# Lock screen test: once the probe reports the lock, type a wrong password, then the live one.
+typekeys() { for k in "$@"; do qmp "{\"execute\":\"human-monitor-command\",\"arguments\":{\"command-line\":\"sendkey $k\"}}"; sleep 0.2; done; }
+typed=0
 deadline=$((SECONDS + 15 * 60))
 until grep -aq "BOOTTEST DONE" "$serial"; do
+    if [ $typed = 0 ] && grep -aq "BOOTTEST lock_state secure" "$serial"; then
+        typed=1; sleep 2; shot locked
+        typekeys w r o n g ret; sleep 6; shot lock-wrong
+        typekeys l i v e ret; sleep 4; shot unlocked
+    fi
+    if [ $typed = 1 ] && grep -aq "BOOTTEST controlcenter open" "$serial"; then typed=2; sleep 1; shot controlcenter; fi
     kill -0 $qemu 2>/dev/null || { echo "QEMU exited early" >&2; break; }
     [ $SECONDS -lt $deadline ] || { echo "timeout: no BOOTTEST DONE after 15 min" >&2; break; }
     [ $((SECONDS % 60)) -lt 5 ] && shot "t$SECONDS"
