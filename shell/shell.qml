@@ -29,6 +29,8 @@ ShellRoot {
                     id: wallpaper
                     anchors.fill: parent
                     source: "file:///usr/share/debsecos/wallpapers/default.png"
+                    // decode at screen size, not at the file's 2560×1440 (scripts/shell-ram.sh)
+                    sourceSize: Qt.size(width, height)
                     fillMode: Image.PreserveAspectCrop
                     asynchronous: true
                     cache: false

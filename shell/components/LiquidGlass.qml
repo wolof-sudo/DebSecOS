@@ -53,7 +53,9 @@ Item {
         source: root.wallpaper && !root.forceOverlay ? root.wallpaper.source : ""
         width: root.wallpaper ? root.wallpaper.width : 1
         height: root.wallpaper ? root.wallpaper.height : 1
-        sourceSize: Qt.size(width, height)
+        // Half resolution: the shader blurs (3 px) and displaces this copy anyway; one copy per
+        // glass window (scripts/shell-ram.sh)
+        sourceSize: Qt.size(Math.ceil(width / 2), Math.ceil(height / 2))
         fillMode: Image.PreserveAspectCrop
         asynchronous: true
         cache: true
