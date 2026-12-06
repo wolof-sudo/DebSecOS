@@ -93,7 +93,7 @@ Scope {
                 Text {
                     Layout.fillWidth: true
                     text: root.spec ? root.spec.title : ""
-                    color: Theme.text; font.family: Theme.fontUi; font.pixelSize: Theme.sizeTitle
+                    color: Theme.text; font.family: Theme.fontUi; font.pixelSize: Theme.sizeTitle; font.letterSpacing: Theme.trackingTitle
                     wrapMode: Text.Wrap
                 }
                 Text {

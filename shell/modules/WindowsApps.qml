@@ -77,7 +77,7 @@ PanelWindow {
                     Layout.margins: Theme.space * 2
                     Layout.bottomMargin: 0
                     text: qsTr("Windows apps")
-                    color: Theme.text; font.family: Theme.fontUi; font.pixelSize: Theme.sizeTitle
+                    color: Theme.text; font.family: Theme.fontUi; font.pixelSize: Theme.sizeTitle; font.letterSpacing: Theme.trackingTitle
                 }
                 Text {
                     visible: page.apps.length === 0

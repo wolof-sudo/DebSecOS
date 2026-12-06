@@ -8,6 +8,9 @@ Rules-Requires-Root: no
 
 Package: debsecos-theme
 Architecture: all
-Depends: ${misc:Depends}, fonts-inter, fonts-jetbrains-mono, qt6ct
+Depends: ${misc:Depends}, fonts-inter, fonts-jetbrains-mono, qt6ct, fontconfig,
+ gsettings-desktop-schemas, libglib2.0-bin, adwaita-icon-theme, xdg-desktop-portal-gtk
 Description: DebSecOS theme
- GTK, Qt, Hyprland, terminal and shell themes generated from design tokens.
+ GTK, Qt, Hyprland, terminal and shell themes generated from design tokens,
+ plus system-wide defaults so every app matches the shell: fontconfig (Inter,
+ grayscale antialiasing), GTK/portal settings (dark, font, cursor), qt6ct, foot.

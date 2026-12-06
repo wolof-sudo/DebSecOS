@@ -1,0 +1,15 @@
+# DebSecOS defaults for GTK/libadwaita apps and the settings portal (xdg-desktop-portal-gtk).
+# On Wayland GTK reads these keys (via the portal or GSettings), not settings.ini.
+# Body text 14 px = 10.5 pt at 96 dpi (rule 1).
+[org.gnome.desktop.interface]
+color-scheme='prefer-dark'
+gtk-theme='Adwaita-dark'
+icon-theme='Adwaita'
+cursor-theme='Adwaita'
+cursor-size=24
+font-name='Inter 10.5'
+document-font-name='Inter 10.5'
+monospace-font-name='JetBrains Mono 10'
+font-antialiasing='grayscale'
+font-hinting='slight'
+enable-animations=true

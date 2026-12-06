@@ -6,7 +6,7 @@ Binding for the shell, every module, the theme and the Android Mirror app. Value
 
 ## Base (1–10)
 
-1. **Type:** Inter for UI, JetBrains Mono for code/terminal. Max 3 sizes per surface (12/14/20 px). Tabular figures in bar and stats.
+1. **Type:** Inter for UI, JetBrains Mono for code/terminal. Max 3 sizes per surface (12/14/20 px). Tabular figures in bar and stats. Tracking follows Inter's dynamic metrics (20 px: −0.33 px, token `trackingTitle`); sizes from 32 px up use the Inter Display cut. The same font and rendering (grayscale antialiasing, slight hinting) apply to every app, not only the shell (D21).
 2. **Grid:** all spacing in steps of 8 px.
 3. **Corners:** 24 px for windows, popups and cards; everything inside follows rule 24. Fully rounded (capsule) only for free-standing controls: bar islands, capsule, dock, tooltips, chips, switches, round icon buttons.
 4. **Color:** one dark and one light palette in warm greys (dark ground #131312, text #EDEBE6; light ground #EDEDE9, text #161614), exactly ONE accent color: brass by default (#D4B27A dark / #856629 light). Status colours (warning, danger) are not accents and appear only when something needs action (rule 21).

@@ -23,6 +23,7 @@
 | D19 | Two motion curves: "Keim" cubic-bezier(0.16, 1, 0.3, 1) for open/show/move (150/200/250 ms), "Rückzug" cubic-bezier(0.7, 0, 0.84, 0) for close/hide (100–150 ms), from tokens into QML, Hyprland and Android. No middle-dot chains in UI strings, extra info as a second line (rule 25, CI lint) | Owner decision 2026-12-04 (canvas v44) | decided |
 
 | D20 | Colours from the design token sheet: warm greys and brass accent replace the placeholder palette in tokens, shell icons, Android and the default wallpaper. Brass replaces amber in the 6 accents. Light brass, teal and rose darkened slightly (#8A6A2B → #856629, #167A67 → #167865, #C2416A → #B83E65) because they missed WCAG AA on the warm light ground. New token `warning`; security lights show a dot only when something needs action | Design token sheet (canvas Regel-Check), rule 21 | decided |
+| D21 | Every app looks like part of the system: debsecos-theme sets fontconfig (Inter/JetBrains Mono, grayscale antialiasing, slight hinting), GSettings defaults for GTK and the settings portal (dark, font, Adwaita cursor), qt6ct for Qt apps and skel files for libadwaita colours and foot; Hyprland scale `auto` for HiDPI panels; brightness keys. Checked in the boot test | Premium research 2026-12-06: consistency across apps is the biggest gap between shell and system | decided |
 
 ## Open
 
