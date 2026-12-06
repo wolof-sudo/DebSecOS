@@ -88,7 +88,7 @@ while kill -0 $qemu 2>/dev/null && [ $SECONDS -lt $deadline ]; do
         *DEMO-END*)
             [ -n "$rec" ] && kill -INT $rec && wait $rec || true; rec=""
             printf '%s\tEND\n' "$(echo "$(date +%s.%N) - $t0" | bc)" >> "$steps"; echo ">> stopped" ;;
-        *DEMO-FAIL*|*DEMO-SESSION*|*DEMO-POWEROFF*) echo ">> $line" ;;
+        *DEMO-FAIL*|*DEMO-CHECK*|*DEMO-SESSION*|*DEMO-POWEROFF*) echo ">> $line" ;;
     esac
 done
 [ -n "$rec" ] && { kill -INT $rec; wait $rec || true; }
@@ -97,3 +97,6 @@ kill $qemu 2>/dev/null || true
 kill $xvfb 2>/dev/null || true
 [ -s "$out/raw.mp4" ] || { echo "no recording (see serial.log and guest/)"; exit 1; }
 "$here/captions.sh" "$out/raw.mp4" "$steps" "$out/debsecos-demo.mp4"
+# The demo also checks behaviour (DEMO-CHECK lines); a failed check fails the run after the video
+# is saved, so the video still shows what went wrong.
+if grep -a "DEMO-CHECK.*FAIL" "$serial"; then echo "demo checks failed" >&2; exit 1; fi

@@ -40,7 +40,7 @@ Status: **plan** = already in the design/plan, **new** = added because of this l
 | 3–4 | No forced browser; respect default apps | Browser picked in the installer (Firefox ESR default, others one click); Settings → Default apps uses `xdg-mime` |
 | 5–6 | No bloatware, trialware, adware | Debian main + chosen tools only, no proprietary trials, rule 21 |
 | 7–8 | No forced/disruptive updates; scheduling and deferral | Security updates silent; everything else on demand with "remind me in 1 day / 1 week"; never reboots by itself |
-| 9–10 | Transparent data collection; telemetry opt-out | **No telemetry at all.** No `popularity-contest`. Documented in docs/privacy.md (to write). Network-reaching features are listed with what they contact |
+| 9–10 | Transparent data collection; telemetry opt-out | **No telemetry at all.** No `popularity-contest`. Documented in [privacy.md](privacy.md). Network-reaching features are listed with what they contact |
 | 11–12 | No forced assistants; easy removal | No AI assistant built in. Every DebSecOS component is a package and can be removed with apt |
 | 13–14 | No ads or promotions in core UI | None. Ever. No "suggested apps", no tips popups |
 | 15–16 | Stable, predictable, long-term | Debian stable cycle (~2 years, ~5 years support incl. LTS); DebSecOS UI changes only with a major release |
