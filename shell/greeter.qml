@@ -85,8 +85,10 @@ ShellRoot {
                 root.message = text;
             }
         }
-        function onAuthFailure(text) { root.failed(qsTr("Wrong password")); }
-        function onError(text) { root.failed(text !== "" ? text : qsTr("Login failed")); }
+        // After a wrong password Quickshell cancels the greetd session and greetd answers that with
+        // an error too (boot test: one wrong password counted twice). Only the first one counts.
+        function onAuthFailure(text) { if (root.checking) root.failed(qsTr("Wrong password")); }
+        function onError(text) { if (root.checking) root.failed(text !== "" ? text : qsTr("Login failed")); }
         function onReadyToLaunch() {
             root.password = "";
             lastUser.setText(root.userName + "\n");
