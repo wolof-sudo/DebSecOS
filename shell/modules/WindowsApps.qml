@@ -43,11 +43,6 @@ Scope {
         PanelWindow {
             id: page
             visible: true
-            readonly property alias apps: root.apps
-            property alias confirm: root.confirm
-            property alias shareFor: root.shareFor
-            function reload() { root.reload(); }
-            function run(args) { root.run(args); }
             // dropping the window from inside one of its own handlers: wait until the handler returned
             function close() { root.confirm = ""; Qt.callLater(() => loader.active = false); }
 
@@ -62,7 +57,7 @@ Scope {
             FolderDialog {
                 id: folderDialog
                 title: qsTr("Share a folder")
-                onAccepted: page.run(["share", page.shareFor, "add", decodeURIComponent(selectedFolder.toString().replace("file://", ""))])
+                onAccepted: root.run(["share", root.shareFor, "add", decodeURIComponent(selectedFolder.toString().replace("file://", ""))])
             }
 
             MouseArea { anchors.fill: parent; onClicked: page.close() }
@@ -96,7 +91,7 @@ Scope {
                             color: Theme.text; font.family: Theme.fontUi; font.pixelSize: Theme.sizeTitle; font.letterSpacing: Theme.trackingTitle
                         }
                         Text {
-                            visible: page.apps.length === 0
+                            visible: root.apps.length === 0
                             Layout.fillWidth: true
                             Layout.leftMargin: Theme.space * 2
                             Layout.rightMargin: Theme.space * 2
@@ -106,7 +101,7 @@ Scope {
                         }
 
                         Repeater {
-                            model: page.apps
+                            model: root.apps
                             delegate: Rectangle {
                               id: appRow
                               required property var modelData
@@ -131,7 +126,7 @@ Scope {
                                     Toggle {
                                         checked: modelData.network
                                         Accessible.name: qsTr("Internet for %1").arg(modelData.title)
-                                        onToggled: page.run(["set", modelData.name, "network", checked ? "on" : "off"])
+                                        onToggled: root.run(["set", modelData.name, "network", checked ? "on" : "off"])
                                     }
                                 }
                                 Repeater {
@@ -149,7 +144,7 @@ Scope {
                                             inRow: true
                                             iconName: "stop"
                                             label: qsTr("Stop sharing this folder")
-                                            onClicked: page.run(["share", appRow.modelData.name, "remove", modelData])
+                                            onClicked: root.run(["share", appRow.modelData.name, "remove", modelData])
                                         }
                                     }
                                 }
@@ -157,23 +152,23 @@ Scope {
                                     spacing: Theme.space
                                     TextButton {
                                         text: qsTr("Share a folder")
-                                        onClicked: { page.shareFor = modelData.name; folderDialog.open(); }
+                                        onClicked: { root.shareFor = modelData.name; folderDialog.open(); }
                                     }
                                     Item { Layout.fillWidth: true }
                                     // Irreversible actions keep text and need a second click
                                     TextButton {
-                                        text: page.confirm === "reset:" + modelData.name ? qsTr("Really reset?") : qsTr("Reset")
+                                        text: root.confirm === "reset:" + modelData.name ? qsTr("Really reset?") : qsTr("Reset")
                                         onClicked: {
-                                            if (page.confirm === "reset:" + modelData.name) { page.confirm = ""; page.run(["reset", modelData.name]); }
-                                            else page.confirm = "reset:" + modelData.name;
+                                            if (root.confirm === "reset:" + modelData.name) { root.confirm = ""; root.run(["reset", modelData.name]); }
+                                            else root.confirm = "reset:" + modelData.name;
                                         }
                                     }
                                     TextButton {
                                         danger: true
-                                        text: page.confirm === "delete:" + modelData.name ? qsTr("Really delete?") : qsTr("Delete")
+                                        text: root.confirm === "delete:" + modelData.name ? qsTr("Really delete?") : qsTr("Delete")
                                         onClicked: {
-                                            if (page.confirm === "delete:" + modelData.name) { page.confirm = ""; page.run(["delete", modelData.name]); }
-                                            else page.confirm = "delete:" + modelData.name;
+                                            if (root.confirm === "delete:" + modelData.name) { root.confirm = ""; root.run(["delete", modelData.name]); }
+                                            else root.confirm = "delete:" + modelData.name;
                                         }
                                     }
                                 }

@@ -49,8 +49,9 @@ kill "$qs" 2>/dev/null; wait "$qs" 2>/dev/null
 quickshell -p "$work/shell/greeter.qml" > "$work/greeter.log" 2>&1 &
 gp=$!
 sleep 8
-greeter=$(timeout 10 quickshell ipc --any-display -p "$work/shell/greeter.qml" call greeter user 2>&1 | tail -n 1)
-echo "greeter user: $greeter"
+greeter=$(timeout 10 quickshell ipc --any-display -p "$work/shell/greeter.qml" call greeter available 2>&1 | tail -n 1)
+echo "greeter available (false without greetd): $greeter"
+[ "$greeter" = false ] || surfaces="login screen does not answer over IPC: $greeter"
 kill -0 "$gp" 2>/dev/null || surfaces="login screen died"
 kill "$gp" 2>/dev/null; wait "$gp" 2>/dev/null
 echo "== greeter"; cat "$work/greeter.log"
