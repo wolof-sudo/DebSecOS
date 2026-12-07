@@ -30,8 +30,9 @@ Row {
             Rectangle {
                 width: Theme.space; height: Theme.space; radius: width / 2
                 anchors { right: parent.right; top: parent.top }
-                color: light.state === "ok" ? Theme.accent : light.state === "warn" ? "#E9B35A" : Theme.danger
-                visible: light.state !== "unknown"
+                // rule 21: no badge unless something needs action, so "ok" shows the icon alone
+                color: light.state === "warn" ? Theme.warning : Theme.danger
+                visible: light.state === "warn" || light.state === "off"
             }
         }
     }

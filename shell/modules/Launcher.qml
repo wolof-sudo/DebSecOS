@@ -51,6 +51,7 @@ PanelWindow {
                     color: Theme.text
                     font.family: Theme.fontUi
                     font.pixelSize: Theme.sizeTitle
+                    font.letterSpacing: Theme.trackingTitle
                     Accessible.name: qsTr("Search")
                     Keys.onEscapePressed: launcher.visible = false
                     Keys.onReturnPressed: if (results.count > 0) results.itemAtIndex(0).launch()

@@ -6,6 +6,7 @@ Writes one folder per variant (dark, light) with:
   hyprland.conf, foot.ini, Theme.qml, gtk.css, qt6ct-colors.conf, android-theme.xml (colors + glass/size values)
 """
 import json
+import math
 import re
 import sys
 from pathlib import Path
@@ -40,6 +41,11 @@ def check_accents(tokens):
                 bad.append(f"{name}/{variant} {color}: {ratio:.2f}")
     if bad:
         sys.exit("accent contrast below 4.5:1 -> " + "; ".join(bad))
+
+
+def tracking_px(size):
+    em = -0.0223 + 0.185 * math.exp(-0.1745 * size)
+    return round(em * size, 2)
 
 
 def hypr_rgba(h, alpha="ff"):
@@ -117,6 +123,10 @@ def gen_qml(t, c, variant):
     ]
     for k, v in t["font"]["size"].items():
         lines.append(f"    readonly property int size{k.capitalize()}: {v}")
+    # Inter dynamic metrics (rsms.me/inter, "Dynamic Metrics"): tracking = a + b * e^(c * size) em.
+    # Larger text is set tighter; 12/14 px stay ~0. Pixels, for QML font.letterSpacing.
+    for k, v in t["font"]["size"].items():
+        lines.append(f"    readonly property real tracking{k.capitalize()}: {tracking_px(v)}")
     lines.append(f"    readonly property int space: {t['space']}")
     for k, v in t["radius"].items():
         lines.append(f"    readonly property int radius{k[0].upper() + k[1:]}: {v}")
@@ -159,8 +169,8 @@ def gen_gtk(t, c):
              "danger": "destructive_bg_color"}
     for k, gtk in names.items():
         out.append(f"@define-color {gtk} {c[k]};")
-    out.append(f"window, .card {{ border-radius: {t['radius']['window']}px; }}")
-    out.append(f"* {{ font-family: \"{t['font']['ui']}\"; }}")
+    # Colours only. Font comes from GSettings (90_debsecos.gschema.override), so code views keep
+    # their monospace font; window corners come from Hyprland (decoration:rounding).
     return "\n".join(out) + "\n"
 
 

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Default wallpaper: own calm backdrop (dark base, two soft glows in accent teal and blue),
+"""Default wallpaper: own calm backdrop (dark base, warm grey base #131312 with a brass glow and a dusk glow, matching the token sheet),
 the same look as the Android app's backdrop. Gives the glass something to refract.
 Light dithering avoids banding. Needs python3-numpy and python3-pil.
 Usage: scripts/make-wallpaper.py theme/wallpapers/default.png"""
@@ -9,11 +9,11 @@ import numpy as np
 from PIL import Image
 
 W, H = 2560, 1440
-BG = np.array([0x0E, 0x0F, 0x12], dtype=np.float64)
+BG = np.array([0x13, 0x13, 0x12], dtype=np.float64)
 GLOWS = [  # centre x, centre y (fraction), radius (fraction of width), colour, strength
-    (0.15, 0.25, 0.42, (0x5B, 0xC8, 0xAF), 0.34),
-    (0.90, 0.80, 0.38, (0x5B, 0x7B, 0xC8), 0.28),
-    (0.55, 1.05, 0.30, (0xD4, 0xB2, 0x7A), 0.06),
+    (0.15, 0.25, 0.42, (0xD4, 0xB2, 0x7A), 0.36),
+    (0.90, 0.80, 0.38, (0x8C, 0x74, 0x9E), 0.30),
+    (0.55, 1.05, 0.30, (0xD4, 0xB2, 0x7A), 0.08),
 ]
 
 

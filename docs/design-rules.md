@@ -1,15 +1,15 @@
 # Design rules
 
-Binding for the shell, every module, the theme and the Android Mirror app. Values live in `theme/tokens/tokens.json`; the numbers below are the current placeholders until the token sheet from the design run is final.
+Binding for the shell, every module, the theme and the Android Mirror app. Values live in `theme/tokens/tokens.json`. Colours follow the design token sheet (warm greys, brass accent, D20).
 
 **Copy nothing.** No elements, icons, wallpapers, window buttons, dock or menu-bar layouts from macOS, Windows, LunariaOS or NotchPixel. No Apple fonts, no third-party product names ("Dynamic Island", "Liquid Glass", "Finder", "PC Deck"). No hanging notch, no icon row as navigation, no wavy progress bar.
 
 ## Base (1–10)
 
-1. **Type:** Inter for UI, JetBrains Mono for code/terminal. Max 3 sizes per surface (12/14/20 px). Tabular figures in bar and stats.
+1. **Type:** Inter for UI, JetBrains Mono for code/terminal. Max 3 sizes per surface (12/14/20 px). Tabular figures in bar and stats. Tracking follows Inter's dynamic metrics (20 px: −0.33 px, token `trackingTitle`); sizes from 32 px up use the Inter Display cut. The same font and rendering (grayscale antialiasing, slight hinting) apply to every app, not only the shell (D21).
 2. **Grid:** all spacing in steps of 8 px.
 3. **Corners:** 24 px for windows, popups and cards; everything inside follows rule 24. Fully rounded (capsule) only for free-standing controls: bar islands, capsule, dock, tooltips, chips, switches, round icon buttons.
-4. **Color:** one dark and one light palette, neutral, exactly ONE accent color.
+4. **Color:** one dark and one light palette in warm greys (dark ground #131312, text #EDEBE6; light ground #EDEDE9, text #161614), exactly ONE accent color: brass by default (#D4B27A dark / #856629 light). Status colours (warning, danger) are not accents and appear only when something needs action (rule 21).
 5. **Material:** the glass material (see rule 22) only on bar, launcher, popups and the capsule. Working windows stay opaque.
 6. **Restraint:** no borders where spacing works; no shadow overkill. *(Changed by rule 20: the former "no icons where text is clearer" now applies only to content, not to buttons.)*
 7. **Icons:** one consistent line-icon family (Phosphor/Lucide style) on a 16 px grid, visible stroke always 1.6 px (16 px icon: 1.6; 20 px dock icon: 1.28; 24 px: 1.07 in a 16 viewBox), accent color for the active state.

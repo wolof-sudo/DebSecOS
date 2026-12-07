@@ -36,7 +36,7 @@ WlSessionLockSurface {
             Text {
                 id: time
                 Layout.alignment: Qt.AlignHCenter
-                font { family: Theme.fontUi; pixelSize: Theme.sizeTitle; weight: Font.DemiBold; features: { "tnum": 1 } }
+                font { family: Theme.fontUi; pixelSize: Theme.sizeTitle; letterSpacing: Theme.trackingTitle; weight: Font.DemiBold; features: { "tnum": 1 } }
                 color: Theme.text
             }
             Text {
