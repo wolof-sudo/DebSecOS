@@ -45,6 +45,18 @@ kill -0 "$qs" 2>/dev/null || surfaces="shell died after locking"
 echo "controlcenter: $(ipc controlcenter toggle)"; sleep 3
 kill -0 "$qs" 2>/dev/null || [ "$surfaces" != ok ] || surfaces="shell died after opening the control center"
 kill "$qs" 2>/dev/null; wait "$qs" 2>/dev/null
+# Login screen (greeter.qml): loads and draws without greetd (Greetd.available is false here)
+quickshell -p "$work/shell/greeter.qml" > "$work/greeter.log" 2>&1 &
+gp=$!
+sleep 8
+greeter=$(timeout 10 quickshell ipc --any-display -p "$work/shell/greeter.qml" call greeter user 2>&1 | tail -n 1)
+echo "greeter user: $greeter"
+kill -0 "$gp" 2>/dev/null || surfaces="login screen died"
+kill "$gp" 2>/dev/null; wait "$gp" 2>/dev/null
+echo "== greeter"; cat "$work/greeter.log"
+if grep -qE "Failed to load configuration|Cannot use same item on different windows|is not a type|ReferenceError|TypeError" "$work/greeter.log"; then
+    [ "$surfaces" != ok ] || surfaces="login screen has QML errors"
+fi
 kill "$sway" 2>/dev/null
 cat "$work/qs.log"; echo "== sway"; tail -n 20 "$work/sway.log"
 if grep -q "Failed to load configuration" "$work/qs.log" || ! [ -s "$work/qs.log" ]; then

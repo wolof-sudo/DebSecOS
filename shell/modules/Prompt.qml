@@ -56,63 +56,69 @@ Scope {
     }
     Timer { id: toastTimer; interval: Theme.behaviorUndoMs; onTriggered: root.finishToast(false) }
 
-    PanelWindow {
-        id: dialog
-        visible: root.spec !== null
-        onVisibleChanged: Settings.openPopups += visible ? 1 : -1
-        anchors { top: true; bottom: true; left: true; right: true }
-        color: "transparent"
-        WlrLayershell.layer: WlrLayer.Overlay
-        WlrLayershell.namespace: "debsecos-prompt"
-        WlrLayershell.keyboardFocus: visible ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
-
-        MouseArea { anchors.fill: parent; onClicked: root.answer("cancel") }
-
-        Rectangle {
-            width: 400
-            height: col.implicitHeight + Theme.space * 6
-            anchors.centerIn: parent
-            radius: Theme.radiusCard
+    // Both windows exist only while they show (LazyLoader): a hidden window still costs memory
+    // (scripts/shell-ram.sh), and these are rare.
+    LazyLoader {
+        active: root.spec !== null
+        PanelWindow {
+            id: dialog
+            visible: true
+            Component.onCompleted: Settings.openPopups += 1
+            Component.onDestruction: Settings.openPopups -= 1
+            anchors { top: true; bottom: true; left: true; right: true }
             color: "transparent"
-            LiquidGlass { anchors.fill: parent; radius: Theme.radiusCard; forceOverlay: true }   // Linse, overlay over windows
-            Accessible.role: Accessible.Dialog
-            Accessible.name: root.spec ? root.spec.title : ""
-            MouseArea { anchors.fill: parent }          // clicks inside don't cancel
+            WlrLayershell.layer: WlrLayer.Overlay
+            WlrLayershell.namespace: "debsecos-prompt"
+            WlrLayershell.keyboardFocus: WlrKeyboardFocus.Exclusive
 
-            ColumnLayout {
-                id: col
-                anchors { fill: parent; margins: Theme.space * 3 }
-                spacing: Theme.space * 2
-                focus: dialog.visible
-                Keys.onEscapePressed: root.answer("cancel")
-                Keys.onReturnPressed: {
-                    const p = root.spec ? root.spec.actions.find(a => a.primary) : null;
-                    if (p) root.answer(p.id);
-                }
+            MouseArea { anchors.fill: parent; onClicked: root.answer("cancel") }
 
-                Text {
-                    Layout.fillWidth: true
-                    text: root.spec ? root.spec.title : ""
-                    color: Theme.text; font.family: Theme.fontUi; font.pixelSize: Theme.sizeTitle; font.letterSpacing: Theme.trackingTitle
-                    wrapMode: Text.Wrap
-                }
-                Text {
-                    Layout.fillWidth: true
-                    text: root.spec ? root.spec.body : ""
-                    color: Theme.textMuted; font.family: Theme.fontUi; font.pixelSize: Theme.sizeBody
-                    wrapMode: Text.Wrap
-                    visible: text !== ""
-                }
-                RowLayout {
-                    Layout.alignment: Qt.AlignRight
-                    spacing: Theme.space
-                    Repeater {
-                        model: root.spec ? root.spec.actions.slice().reverse() : []
-                        delegate: TextButton {
-                            required property var modelData
-                            text: modelData.label
-                            primary: modelData.primary === true
-                            onClicked: root.answer(modelData.id)
+            Rectangle {
+                width: 400
+                height: col.implicitHeight + Theme.space * 6
+                anchors.centerIn: parent
+                radius: Theme.radiusCard
+                color: "transparent"
+                LiquidGlass { anchors.fill: parent; radius: Theme.radiusCard; forceOverlay: true }   // Linse, overlay over windows
+                Accessible.role: Accessible.Dialog
+                Accessible.name: root.spec ? root.spec.title : ""
+                MouseArea { anchors.fill: parent }          // clicks inside don't cancel
+
+                ColumnLayout {
+                    id: col
+                    anchors { fill: parent; margins: Theme.space * 3 }
+                    spacing: Theme.space * 2
+                    focus: dialog.visible
+                    Keys.onEscapePressed: root.answer("cancel")
+                    Keys.onReturnPressed: {
+                        const p = root.spec ? root.spec.actions.find(a => a.primary) : null;
+                        if (p) root.answer(p.id);
+                    }
+
+                    Text {
+                        Layout.fillWidth: true
+                        text: root.spec ? root.spec.title : ""
+                        color: Theme.text; font.family: Theme.fontUi; font.pixelSize: Theme.sizeTitle; font.letterSpacing: Theme.trackingTitle
+                        wrapMode: Text.Wrap
+                    }
+                    Text {
+                        Layout.fillWidth: true
+                        text: root.spec ? root.spec.body : ""
+                        color: Theme.textMuted; font.family: Theme.fontUi; font.pixelSize: Theme.sizeBody
+                        wrapMode: Text.Wrap
+                        visible: text !== ""
+                    }
+                    RowLayout {
+                        Layout.alignment: Qt.AlignRight
+                        spacing: Theme.space
+                        Repeater {
+                            model: root.spec ? root.spec.actions.slice().reverse() : []
+                            delegate: TextButton {
+                                required property var modelData
+                                text: modelData.label
+                                primary: modelData.primary === true
+                                onClicked: root.answer(modelData.id)
+                            }
                         }
                     }
                 }
@@ -122,51 +128,54 @@ Scope {
 
     // Busy pill and undo toast: bottom centre above the dock, opaque (glass budget, rule 22),
     // tooltip material. Busy shows only after 300 ms and stays at least 500 ms (DelayedBusy).
-    PanelWindow {
-        visible: (busyGate.showing || root.toastSpec !== null) && root.spec === null
-        anchors { bottom: true }
-        margins.bottom: Theme.dockReserved + Theme.space
-        implicitWidth: pill.width
-        implicitHeight: pill.height
-        color: "transparent"
-        exclusionMode: ExclusionMode.Ignore
-        WlrLayershell.layer: WlrLayer.Overlay
-        WlrLayershell.namespace: "debsecos-busy"
-        mask: Region { item: root.toastSpec ? pill : null }
-        Rectangle {
-            id: pill
-            readonly property bool isToast: root.toastSpec !== null
-            width: pillRow.implicitWidth + (isToast ? Theme.space * 3 : Theme.space * 4)
-            height: isToast ? Theme.sizeLarge : Theme.sizeCompact
-            radius: height / 2
-            color: Theme.tooltip
-            Row {
-                id: pillRow
-                anchors { verticalCenter: parent.verticalCenter; left: parent.left; leftMargin: Theme.space * 2 }
-                spacing: Theme.space
-                Text {
-                    anchors.verticalCenter: parent.verticalCenter
-                    text: pill.isToast ? root.toastSpec.text : root.busyText
-                    color: Theme.textOnTooltip; font.family: Theme.fontUi
-                    font.pixelSize: pill.isToast ? Theme.sizeBody : Theme.sizeSmall
-                    Accessible.role: Accessible.StatusBar
-                    Accessible.name: text
-                }
-                AbstractButton {
-                    visible: pill.isToast && (root.toastSpec.undo || []).length > 0
-                    anchors.verticalCenter: parent.verticalCenter
-                    implicitHeight: Theme.sizeCompact
-                    implicitWidth: undoLabel.implicitWidth + Theme.space * 3
-                    Accessible.role: Accessible.Button
-                    Accessible.name: undoLabel.text
-                    onClicked: root.finishToast(true)
-                    background: Rectangle { radius: height / 2; color: parent.hovered ? Qt.rgba(1, 1, 1, 0.12) : "transparent" }
-                    contentItem: Text {
-                        id: undoLabel
-                        text: qsTr("Undo")
-                        font.weight: Font.DemiBold
-                        color: Theme.textOnTooltip; font.family: Theme.fontUi; font.pixelSize: Theme.sizeBody
-                        horizontalAlignment: Text.AlignHCenter; verticalAlignment: Text.AlignVCenter
+    LazyLoader {
+        active: (busyGate.showing || root.toastSpec !== null) && root.spec === null
+        PanelWindow {
+            visible: true
+            anchors { bottom: true }
+            margins.bottom: Theme.dockReserved + Theme.space
+            implicitWidth: pill.width
+            implicitHeight: pill.height
+            color: "transparent"
+            exclusionMode: ExclusionMode.Ignore
+            WlrLayershell.layer: WlrLayer.Overlay
+            WlrLayershell.namespace: "debsecos-busy"
+            mask: Region { item: root.toastSpec ? pill : null }
+            Rectangle {
+                id: pill
+                readonly property bool isToast: root.toastSpec !== null
+                width: pillRow.implicitWidth + (isToast ? Theme.space * 3 : Theme.space * 4)
+                height: isToast ? Theme.sizeLarge : Theme.sizeCompact
+                radius: height / 2
+                color: Theme.tooltip
+                Row {
+                    id: pillRow
+                    anchors { verticalCenter: parent.verticalCenter; left: parent.left; leftMargin: Theme.space * 2 }
+                    spacing: Theme.space
+                    Text {
+                        anchors.verticalCenter: parent.verticalCenter
+                        text: pill.isToast ? root.toastSpec.text : root.busyText
+                        color: Theme.textOnTooltip; font.family: Theme.fontUi
+                        font.pixelSize: pill.isToast ? Theme.sizeBody : Theme.sizeSmall
+                        Accessible.role: Accessible.StatusBar
+                        Accessible.name: text
+                    }
+                    AbstractButton {
+                        visible: pill.isToast && (root.toastSpec.undo || []).length > 0
+                        anchors.verticalCenter: parent.verticalCenter
+                        implicitHeight: Theme.sizeCompact
+                        implicitWidth: undoLabel.implicitWidth + Theme.space * 3
+                        Accessible.role: Accessible.Button
+                        Accessible.name: undoLabel.text
+                        onClicked: root.finishToast(true)
+                        background: Rectangle { radius: height / 2; color: parent.hovered ? Qt.rgba(1, 1, 1, 0.12) : "transparent" }
+                        contentItem: Text {
+                            id: undoLabel
+                            text: qsTr("Undo")
+                            font.weight: Font.DemiBold
+                            color: Theme.textOnTooltip; font.family: Theme.fontUi; font.pixelSize: Theme.sizeBody
+                            horizontalAlignment: Text.AlignHCenter; verticalAlignment: Text.AlignVCenter
+                        }
                     }
                 }
             }

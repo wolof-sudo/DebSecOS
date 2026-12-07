@@ -81,6 +81,6 @@ Flatpak, the firewall, Calamares install with mandatory encryption (use the qcow
 ## 5. If it does not boot
 
 - Black screen after the boot menu: 3D is off or not supported → check the video settings above.
-- Stuck at a text login: Hyprland crashed. Log in as `user` / `live` and run `debsecos-session`,
+- Stuck at a text login: the graphical login or Hyprland could not start (the login screen falls back to the text login). Log in as `user` / `live` and run `debsecos-session`,
   the error is printed there; `journalctl -b` has the rest.
 - Send the output and the ISO name (it contains the commit) so the fix lands in the right place.

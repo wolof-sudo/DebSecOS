@@ -8,6 +8,6 @@ Rules-Requires-Root: no
 
 Package: debsecos-session
 Architecture: all
-Depends: ${misc:Depends}, hyprland, xdg-desktop-portal-hyprland, foot, greetd, brightnessctl
+Depends: ${misc:Depends}, hyprland, xdg-desktop-portal-hyprland, foot, greetd, brightnessctl, debsecos-shell, passwd
 Description: DebSecOS Hyprland session
- Hyprland configuration and the debsecos-eco switch.
+ Hyprland configuration, the graphical login screen (greetd) and the debsecos-eco switch.

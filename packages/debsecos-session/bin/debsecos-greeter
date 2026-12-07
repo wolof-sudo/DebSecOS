@@ -1,0 +1,31 @@
+#!/bin/sh
+# greetd greeter: a small Hyprland (no Xwayland, no key bindings) that shows the DebSecOS login
+# screen, /usr/share/debsecos/shell/greeter.qml. Runs as _greetd. After a successful login the
+# screen tells greetd to start debsecos-session, Quickshell and Hyprland exit, greetd starts it.
+# If the graphical login cannot run (no GPU access, Quickshell crash), the text login takes over
+# so nobody is locked out of their computer.
+conf=/usr/share/debsecos/greeter/hyprland.conf
+export XDG_CURRENT_DESKTOP=Hyprland XDG_SESSION_TYPE=wayland XDG_SESSION_DESKTOP=DebSecOS
+fallback() {
+    echo "debsecos-greeter: $1, using the text login" >&2
+    exec agreety --cmd debsecos-session
+}
+[ -n "${XDG_RUNTIME_DIR:-}" ] && [ -d "$XDG_RUNTIME_DIR" ] || fallback "no XDG_RUNTIME_DIR"
+# _greetd may have no writable home: Hyprland and Quickshell keep their caches in the runtime dir
+if ! [ -w "${HOME:-/nonexistent}" ]; then
+    export HOME="$XDG_RUNTIME_DIR/home"
+    mkdir -p "$HOME"
+fi
+# VMs without working 3D: software cursor avoids an invisible pointer
+if systemd-detect-virt -q 2>/dev/null; then export WLR_NO_HARDWARE_CURSORS=1; fi
+failed=$XDG_RUNTIME_DIR/debsecos-greeter-failed
+rm -f "$failed"
+if command -v start-hyprland >/dev/null 2>&1; then
+    start-hyprland -- --config "$conf"
+else
+    Hyprland --config "$conf"
+fi
+rc=$?
+[ -e "$failed" ] && { rm -f "$failed"; fallback "the login screen stopped"; }
+[ $rc = 0 ] || fallback "Hyprland exited with $rc"
+exit 0

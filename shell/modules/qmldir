@@ -10,3 +10,4 @@ DockEdge 1.0 DockEdge.qml
 LockScreen 1.0 LockScreen.qml
 LockSurface 1.0 LockSurface.qml
 ControlCenter 1.0 ControlCenter.qml
+AuthView 1.0 AuthView.qml

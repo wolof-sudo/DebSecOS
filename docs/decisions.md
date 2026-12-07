@@ -24,11 +24,12 @@
 
 | D20 | Colours from the design token sheet: warm greys and brass accent replace the placeholder palette in tokens, shell icons, Android and the default wallpaper. Brass replaces amber in the 6 accents. Light brass, teal and rose darkened slightly (#8A6A2B → #856629, #167A67 → #167865, #C2416A → #B83E65) because they missed WCAG AA on the warm light ground. New token `warning`; security lights show a dot only when something needs action | Design token sheet (canvas Regel-Check), rule 21 | decided |
 | D21 | Every app looks like part of the system: debsecos-theme sets fontconfig (Inter/JetBrains Mono, grayscale antialiasing, slight hinting), GSettings defaults for GTK and the settings portal (dark, font, Adwaita cursor), qt6ct for Qt apps and skel files for libadwaita colours and foot; Hyprland scale `auto` for HiDPI panels; brightness keys. Checked in the boot test | Premium research 2026-12-06: consistency across apps is the biggest gap between shell and system | decided |
+| D22 | Graphical login: greetd runs `debsecos-greeter` (a small Hyprland without Xwayland or key bindings, as `_greetd`) with `shell/greeter.qml`, which uses the same view as the lock screen (`AuthView.qml`). Remembers the last account, power buttons, falls back to the text login (agreety) if the graphical one cannot start. Boot test: log out, wrong password refused, right one starts the session | Premium gap 2026-12-06 (text login was the first thing a user saw after install) | decided |
+| D23 | Memory: rarely used shell windows (Windows apps page, prompt, busy pill) exist only while shown (LazyLoader); unattended-upgrades keeps its shutdown guard but without a resident process (drop-in + `uu-shutdown-guard` at ExecStop) | Boot test RAM 1.2 GB vs. 600 MB gate, no function given up | decided |
 
 ## Open
 
 - Pin the Parrot tools image digest; package grub-btrfs (not in Debian).
-- tuigreet package name in Trixie.
 - Does Quickshell load `.qm` translations by itself? (Phase 3 test)
 - Wayland drag-and-drop from a layer-shell surface (capsule "Shelf") – needs a spike.
 - Accessibility of the Quickshell shell with Orca (Phase 3 test, release blocker).
