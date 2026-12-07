@@ -13,6 +13,9 @@ result=ok
 if [ -d /sys/firmware/efi ]; then say firmware uefi; else say firmware bios; fi
 say secureboot "$(mokutil --sb-state 2>/dev/null | head -n 1 || echo unknown)"
 say kernel "$(uname -r)"
+# which driver drives the screen (simpledrm = firmware framebuffer, should be gone by now)
+say drm "$(for c in /sys/class/drm/card[0-9]*; do printf '%s=%s ' "${c##*/}" "$(basename "$(readlink -f "$c/device/driver")")"; done)"
+say gpu_wait "$(journalctl -b -t debsecos-wait-gpu --no-pager -o cat 2>/dev/null | tail -n 2 | tr '\n' ' ')"
 
 uid=1000
 user=$(getent passwd "$uid" | cut -d: -f1)
@@ -29,7 +32,8 @@ else
     say hyprland FAIL; result=fail
     # why the live autologin did not start: greetd, sessions, the user's processes
     say "sessions $(loginctl list-sessions --no-legend 2>/dev/null | tr '\n' ';')"
-    say "user processes $(ps -u "$uid" -o comm= 2>/dev/null | sort -u | tr '\n' ' ')"
+    say "processes $(ps -eo pid=,uid=,etimes=,stat=,comm= 2>/dev/null | awk 'tolower($5) ~ /hypr|greet|quickshell/' | tr -s ' ' | tr '\n' ';')"
+    say "drm $(for c in /sys/class/drm/card[0-9]*; do printf '%s=%s ' "${c##*/}" "$(basename "$(readlink -f "$c/device/driver")")"; done)"
     journalctl -b -u greetd --no-pager -o short-monotonic 2>/dev/null | tail -n 20 | while IFS= read -r l; do say "journal greetd: $l"; done
     head -n 12 /etc/greetd/config.toml | tr '\n' ' ' | { read -r l; say "greetd config: $l"; }
 fi

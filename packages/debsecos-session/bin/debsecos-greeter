@@ -18,6 +18,8 @@ if ! [ -w "${HOME:-/nonexistent}" ]; then
 fi
 # VMs without working 3D: software cursor avoids an invisible pointer
 if systemd-detect-virt -q 2>/dev/null; then export WLR_NO_HARDWARE_CURSORS=1; fi
+# UEFI: do not start on the boot framebuffer while the GPU driver is still loading
+debsecos-wait-gpu
 failed=$XDG_RUNTIME_DIR/debsecos-greeter-failed
 rm -f "$failed"
 if command -v start-hyprland >/dev/null 2>&1; then
