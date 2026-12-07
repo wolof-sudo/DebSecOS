@@ -110,8 +110,6 @@ used=$(awk '/^MemTotal:/ {t=$2} /^MemAvailable:/ {a=$2} END {printf "%d", (t - a
 say ram_idle_mb "$used"
 # where it goes: biggest processes (RSS, MB), shared memory (live overlay tmpfs, GPU buffers), caches
 ps -eo rss=,user=,args= --sort=-rss | head -n 15 | awk '{printf "%d %s ", $1 / 1024, $2; for (i = 3; i <= NF && i < 6; i++) printf "%s ", $i; print ""}' | cut -c1-110 | while read -r mb rest; do say "ram_proc $mb MB $rest"; done
-# the live system keeps every write in RAM (overlay upper dir); an installed system does not
-say ram_live_overlay_mb "$(du -smx /run/live/overlay 2>/dev/null | cut -f1)"
 # security updates: unit active, but no resident process (debsecos-security drop-in)
 say unattended_upgrades "$(systemctl is-active unattended-upgrades.service 2>/dev/null) procs=$(pgrep -fc unattended-upgrade-shutdown)"
 awk '/^(Shmem|Buffers|Cached|SReclaimable|AnonPages|Slab|KernelStack|PageTables|Zswap|SwapTotal|SwapFree):/ {printf "%s %d\n", $1, $2 / 1024}' /proc/meminfo | while read -r k mb; do say "ram_info $k $mb"; done
@@ -158,7 +156,8 @@ if [ "$result" = ok ]; then
         # boot-test.sh types now: wrong password, then the right one
         i=0; new=""; fails=""
         while [ $i -lt 120 ]; do
-            f=$(gq failures); [ -n "$f" ] && fails=$f
+            # once the login went through the greeter is gone: keep the last number it reported
+            f=$(gq failures); case "$f" in ''|*[!0-9]*) ;; *) fails=$f ;; esac
             new=$(pgrep -u "$uid" -x Hyprland | grep -vx "${old:-0}" | head -n 1)
             [ -n "$new" ] && break
             i=$((i + 1)); sleep 1
