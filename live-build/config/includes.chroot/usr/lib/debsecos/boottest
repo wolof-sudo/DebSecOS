@@ -13,6 +13,9 @@ result=ok
 if [ -d /sys/firmware/efi ]; then say firmware uefi; else say firmware bios; fi
 say secureboot "$(mokutil --sb-state 2>/dev/null | head -n 1 || echo unknown)"
 say kernel "$(uname -r)"
+# which driver drives the screen (simpledrm = firmware framebuffer, should be gone by now)
+say drm "$(for c in /sys/class/drm/card[0-9]*; do printf '%s=%s ' "${c##*/}" "$(basename "$(readlink -f "$c/device/driver")")"; done)"
+say gpu_wait "$(journalctl -b -t debsecos-wait-gpu --no-pager -o cat 2>/dev/null | tail -n 2 | tr '\n' ' ')"
 
 uid=1000
 user=$(getent passwd "$uid" | cut -d: -f1)
@@ -25,12 +28,21 @@ until pgrep -u "$uid" -x Hyprland > /dev/null; do
     i=$((i + 1)); [ $i -ge 300 ] && break; sleep 1
 done
 if pgrep -u "$uid" -x Hyprland > /dev/null; then say hyprland "ok after ${i}s"
-else say hyprland FAIL; result=fail; fi
+else
+    say hyprland FAIL; result=fail
+    # why the live autologin did not start: greetd, sessions, the user's processes
+    say "sessions $(loginctl list-sessions --no-legend 2>/dev/null | tr '\n' ';')"
+    say "processes $(ps -eo pid=,uid=,etimes=,stat=,comm= 2>/dev/null | awk 'tolower($5) ~ /hypr|greet|quickshell/' | tr -s ' ' | tr '\n' ';')"
+    say "drm $(for c in /sys/class/drm/card[0-9]*; do printf '%s=%s ' "${c##*/}" "$(basename "$(readlink -f "$c/device/driver")")"; done)"
+    journalctl -b -u greetd --no-pager -o short-monotonic 2>/dev/null | tail -n 20 | while IFS= read -r l; do say "journal greetd: $l"; done
+    head -n 12 /etc/greetd/config.toml | tr '\n' ' ' | { read -r l; say "greetd config: $l"; }
+fi
 
 # the shell: its layer surfaces must be on screen
 layers=""
 hypr() {
-    sig=$(find "$run/hypr" -mindepth 1 -maxdepth 1 -printf "%f\n" 2>/dev/null | head -n 1)
+    # newest instance: after the login test there is a second session
+    sig=$(find "$run/hypr" -mindepth 1 -maxdepth 1 -printf "%T@ %f\n" 2>/dev/null | sort -rn | head -n 1 | cut -d" " -f2)
     runuser -u "$user" -- env XDG_RUNTIME_DIR="$run" HYPRLAND_INSTANCE_SIGNATURE="$sig" hyprctl "$@" 2>/dev/null
 }
 i=0
@@ -108,7 +120,9 @@ sleep 60
 used=$(awk '/^MemTotal:/ {t=$2} /^MemAvailable:/ {a=$2} END {printf "%d", (t - a) / 1024}' /proc/meminfo)
 say ram_idle_mb "$used"
 # where it goes: biggest processes (RSS, MB), shared memory (live overlay tmpfs, GPU buffers), caches
-ps -eo rss=,comm= --sort=-rss | head -n 15 | awk '{printf "%d %s\n", $1 / 1024, $2}' | while read -r mb name; do say "ram_proc $name $mb"; done
+ps -eo rss=,user=,args= --sort=-rss | head -n 15 | awk '{printf "%d %s ", $1 / 1024, $2; for (i = 3; i <= NF && i < 6; i++) printf "%s ", $i; print ""}' | cut -c1-110 | while read -r mb rest; do say "ram_proc $mb MB $rest"; done
+# security updates: unit active, but no resident process (debsecos-security drop-in)
+say unattended_upgrades "$(systemctl is-active unattended-upgrades.service 2>/dev/null) procs=$(pgrep -fc unattended-upgrade-shutdown)"
 awk '/^(Shmem|Buffers|Cached|SReclaimable|AnonPages|Slab|KernelStack|PageTables|Zswap|SwapTotal|SwapFree):/ {printf "%s %d\n", $1, $2 / 1024}' /proc/meminfo | while read -r k mb; do say "ram_info $k $mb"; done
 df -m --output=target,used -t tmpfs 2>/dev/null | awk 'NR > 1 && $2 > 10' | while read -r t mb; do say "ram_tmpfs $t $mb"; done
 systemctl list-units --type=service --state=running --no-legend --plain 2>/dev/null | awk '{print $1}' | tr '\n' ' ' | { read -r l; say "services $l"; }
@@ -135,6 +149,55 @@ for variant in "QSG_RENDER_LOOP=threaded" "QSG_RENDER_LOOP=basic LP_NUM_THREADS=
 done
 pkill -u "$uid" -x quickshell; sleep 2
 hypr dispatch exec "env QSG_RENDER_LOOP=basic quickshell -p /usr/share/debsecos/shell" > /dev/null
+# login screen: log out; greetd shows the graphical login (debsecos-greeter as _greetd, the
+# default_session; the live autologin is only the initial_session). scripts/boot-test.sh then
+# types a wrong password and the live one. Passes when the wrong one is refused and the right
+# one starts a new session with the shell.
+if [ "$result" = ok ]; then
+    say greeter_account "$(getent passwd _greetd | cut -d: -f1,3,6,7) groups=$(id -Gn _greetd 2>/dev/null | tr ' ' ,)"
+    gu=$(id -u _greetd 2>/dev/null)
+    gq() { runuser -u _greetd -- env XDG_RUNTIME_DIR="/run/user/$gu" quickshell ipc --any-display -p /usr/share/debsecos/shell/greeter.qml call greeter "$@" 2>/dev/null | tr -d '\r'; }
+    old=$(pgrep -u "$uid" -x Hyprland | head -n 1)
+    hypr dispatch exit > /dev/null
+    i=0; up=""
+    while [ $i -lt 90 ]; do up=$(gq available); [ "$up" = true ] && break; i=$((i + 1)); sleep 1; done
+    if [ "$up" = true ]; then
+        say greeter shown after "${i}s" "user=$(gq user)"
+        say greeter_ram_mb "$(ps -u _greetd -o rss= | awk '{s += $1} END {printf "%d", s / 1024}')"
+        # boot-test.sh types now: wrong password, then the right one
+        i=0; new=""; fails=""
+        while [ $i -lt 120 ]; do
+            # once the login went through the greeter is gone: keep the last number it reported
+            f=$(gq failures); case "$f" in ''|*[!0-9]*) ;; *) fails=$f ;; esac
+            new=$(pgrep -u "$uid" -x Hyprland | grep -vx "${old:-0}" | head -n 1)
+            [ -n "$new" ] && break
+            i=$((i + 1)); sleep 1
+        done
+        say greeter_failures "${fails:-none}"
+        layers=""
+        if [ -n "$new" ]; then
+            say greeter_login "new session after ${i}s"
+            i=0
+            while [ $i -lt 90 ]; do
+                layers=$(hypr layers -j | grep -o '"namespace": *"[^"]*"' | sed 's/.*"\([^"]*\)"$/\1/' | sort -u | tr '\n' ' ')
+                case "$layers" in *debsecos-bar*debsecos-dock*) break ;; esac
+                i=$((i + 1)); sleep 1
+            done
+            say greeter_session_layers "${layers:-none}"
+        fi
+        case "$fails $layers" in "1 "*debsecos-bar*debsecos-dock*) say greeter ok ;; *) say greeter FAIL; result=fail ;; esac
+    else
+        say greeter FAIL "not up after ${i}s"; result=fail
+    fi
+    if [ "$result" = fail ]; then
+        say "greeter processes: $(ps -u _greetd -o pid=,comm=,args= 2>/dev/null | tr '\n' ';' | head -c 400)"
+        journalctl -b -u greetd --no-pager -o cat 2>/dev/null | tail -n 25 | while IFS= read -r l; do say "journal greetd: $l"; done
+        for f in /run/user/"$gu"/hypr/*/hyprland.log; do
+            [ -f "$f" ] && grep -E "ERR|CRIT|rror" "$f" | head -n 15 | while IFS= read -r l; do say "greeter hyprland.log: $l"; done
+        done
+    fi
+fi
+
 # on failure: the journal of what failed, so the CI log shows the reason
 if [ "$result" = fail ] || [ -n "$(systemctl --failed --no-legend --plain 2>/dev/null)" ]; then
     for u in $(systemctl --failed --no-legend --plain 2>/dev/null | awk '{print $1}') live-config.service; do

@@ -4,3 +4,6 @@ bin/debsecos-session /usr/bin/
 wayland-sessions/debsecos.desktop /usr/share/wayland-sessions/
 skel/.config/hypr/user.conf /etc/skel/.config/hypr/
 greetd/config.toml /usr/share/debsecos/greetd/
+bin/debsecos-greeter /usr/bin/
+greeter/hyprland.conf /usr/share/debsecos/greeter/
+bin/debsecos-wait-gpu /usr/bin/

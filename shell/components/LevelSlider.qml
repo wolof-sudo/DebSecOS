@@ -49,7 +49,7 @@ Item {
             horizontalAlignment: Text.AlignRight
             text: qsTr("%1 %").arg(Math.round(root.value * 100))
             font.family: Theme.fontUi; font.pixelSize: Theme.sizeSmall; font.features: { "tnum": 1 }
-            color: Theme.textMuted
+            color: Theme.text          // rule 26: no grey text on overlay glass (control center)
         }
     }
 }

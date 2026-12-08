@@ -24,11 +24,13 @@
 
 | D20 | Colours from the design token sheet: warm greys and brass accent replace the placeholder palette in tokens, shell icons, Android and the default wallpaper. Brass replaces amber in the 6 accents. Light brass, teal and rose darkened slightly (#8A6A2B → #856629, #167A67 → #167865, #C2416A → #B83E65) because they missed WCAG AA on the warm light ground. New token `warning`; security lights show a dot only when something needs action | Design token sheet (canvas Regel-Check), rule 21 | decided |
 | D21 | Every app looks like part of the system: debsecos-theme sets fontconfig (Inter/JetBrains Mono, grayscale antialiasing, slight hinting), GSettings defaults for GTK and the settings portal (dark, font, Adwaita cursor), qt6ct for Qt apps and skel files for libadwaita colours and foot; Hyprland scale `auto` for HiDPI panels; brightness keys. Checked in the boot test | Premium research 2026-12-06: consistency across apps is the biggest gap between shell and system | decided |
+| D22 | Graphical login: greetd runs `debsecos-greeter` (a small Hyprland without Xwayland or key bindings, as `_greetd`) with `shell/greeter.qml`, which uses the same view as the lock screen (`AuthView.qml`). Remembers the last account, power buttons, falls back to the text login (agreety) if the graphical one cannot start. Boot test: log out, wrong password refused, right one starts the session | Premium gap 2026-12-06 (text login was the first thing a user saw after install) | decided |
+| D23 | Memory: unattended-upgrades keeps its shutdown guard but without a resident process (drop-in + `uu-shutdown-guard` at ExecStop). Hidden shell windows stay loaded: in scripts/shell-ram.sh every "without module X" run is ~20 MB below "full", the hidden popups included, so that is run-to-run noise, not their cost (lazy loading them was tried and dropped) | Boot test RAM 1.2 GB vs. 600 MB gate, no function given up | decided |
+| D24 | No grey text on overlay glass (rule 26): secondary text on popups over windows uses the primary text colour; hierarchy by size and weight. Glass stays as transparent as before | Owner decision 2026-12-08 (contrast of Text 2 over bright windows ~1.2:1) | decided |
 
 ## Open
 
 - Pin the Parrot tools image digest; package grub-btrfs (not in Debian).
-- tuigreet package name in Trixie.
 - Does Quickshell load `.qm` translations by itself? (Phase 3 test)
 - Wayland drag-and-drop from a layer-shell surface (capsule "Shelf") – needs a spike.
 - Accessibility of the Quickshell shell with Orca (Phase 3 test, release blocker).

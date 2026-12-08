@@ -1,10 +1,23 @@
 #!/bin/sh
 set -e
 if [ "$1" = configure ]; then
-    # greetd starts the DebSecOS session; keep a backup of the stock config once
-    if [ -f /etc/greetd/config.toml ] && ! grep -q debsecos-session /etc/greetd/config.toml; then
+    # greetd starts the DebSecOS login screen; keep a backup of a stock config once
+    if [ -f /etc/greetd/config.toml ] && ! grep -q "debsecos-" /etc/greetd/config.toml; then
         cp -n /etc/greetd/config.toml /etc/greetd/config.toml.debsecos-orig || true
+    fi
+    # also replaces our older text-login config (agreety --cmd debsecos-session)
+    if ! grep -q "debsecos-greeter" /etc/greetd/config.toml 2>/dev/null; then
+        mkdir -p /etc/greetd
         cp /usr/share/debsecos/greetd/config.toml /etc/greetd/config.toml
+    fi
+    if getent passwd _greetd >/dev/null; then
+        # the login screen runs a compositor as _greetd: it needs the GPU (render) and seatd
+        # (video) like any desktop user
+        for g in video render; do
+            getent group "$g" >/dev/null && usermod -a -G "$g" _greetd 2>/dev/null || true
+        done
+        # the login screen remembers who logged in last
+        install -d -m 0755 -o _greetd -g "$(id -gn _greetd)" /var/cache/debsecos-greeter
     fi
     systemctl enable greetd.service >/dev/null 2>&1 || true
     # greetd owns tty1. A getty there (live-config even adds autologin) hangs up the tty when it

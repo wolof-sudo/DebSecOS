@@ -9,7 +9,7 @@
 │  Vaults · Phone · Notifications · Lock screen               │
 ├────────────────────────────────────────────────────────────┤
 │ Hyprland (trixie-backports) · PipeWire · NetworkManager ·   │
-│ greetd + tuigreet · xdg-desktop-portal-hyprland             │
+│ greetd + own login screen · xdg-desktop-portal-hyprland     │
 ├────────────────────────────────────────────────────────────┤
 │ debsecos-base: APT pinning, zram, journald limits,          │
 │ hardened sysctl, services off by default                    │

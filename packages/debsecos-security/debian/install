@@ -10,3 +10,5 @@ apt/21debsecos-periodic /etc/apt/apt.conf.d/
 apt/80debsecos-snapshot /etc/apt/apt.conf.d/
 apparmor/usr.bin.debsecos-mirror /etc/apparmor.d/
 polkit/org.debsecos.policy /usr/share/polkit-1/actions/
+lib/uu-shutdown-guard /usr/lib/debsecos/
+systemd/unattended-upgrades.service.d /usr/lib/systemd/system/

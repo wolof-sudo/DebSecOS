@@ -54,6 +54,12 @@ until grep -aq "BOOTTEST DONE" "$serial"; do
         typekeys l i v e ret; sleep 4; shot unlocked
     fi
     if [ $typed = 1 ] && grep -aq "BOOTTEST controlcenter open" "$serial"; then typed=2; sleep 1; shot controlcenter; fi
+    # login screen test: after the probe logs out, the same two passwords at the greeter
+    if [ $typed = 2 ] && grep -aq "BOOTTEST greeter shown" "$serial"; then
+        typed=3; sleep 3; shot greeter
+        typekeys w r o n g ret; sleep 8; shot greeter-wrong
+        typekeys l i v e ret; sleep 6; shot greeter-login
+    fi
     kill -0 $qemu 2>/dev/null || { echo "QEMU exited early" >&2; break; }
     [ $SECONDS -lt $deadline ] || { echo "timeout: no BOOTTEST DONE after 15 min" >&2; break; }
     [ $((SECONDS % 60)) -lt 5 ] && shot "t$SECONDS"

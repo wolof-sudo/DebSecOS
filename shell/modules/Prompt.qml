@@ -99,7 +99,7 @@ Scope {
                 Text {
                     Layout.fillWidth: true
                     text: root.spec ? root.spec.body : ""
-                    color: Theme.textMuted; font.family: Theme.fontUi; font.pixelSize: Theme.sizeBody
+                    color: Theme.text; font.family: Theme.fontUi; font.pixelSize: Theme.sizeBody
                     wrapMode: Text.Wrap
                     visible: text !== ""
                 }

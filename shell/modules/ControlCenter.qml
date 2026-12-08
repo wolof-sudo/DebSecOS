@@ -168,7 +168,7 @@ PanelWindow {
                             spacing: 0
                             Layout.fillWidth: true
                             Text { text: net.name; font.family: Theme.fontUi; font.pixelSize: Theme.sizeBody; font.weight: Font.DemiBold; color: Theme.text; elide: Text.ElideRight; Layout.fillWidth: true }
-                            Text { visible: text !== ""; text: net.detail; font.family: Theme.fontUi; font.pixelSize: Theme.sizeSmall; color: Theme.textMuted }
+                            Text { visible: text !== ""; text: net.detail; font.family: Theme.fontUi; font.pixelSize: Theme.sizeSmall; color: Theme.text }
                         }
                     }
                     Rectangle {
@@ -185,7 +185,7 @@ PanelWindow {
                             Text {
                                 text: cc.scanState === "busy" ? qsTr("Searching") : cc.scanState === "done" ? cc.scanResult.length : ""
                                 font.family: Theme.fontUi; font.pixelSize: Theme.sizeSmall; font.features: { "tnum": 1 };
-                                color: Theme.textMuted
+                                color: Theme.text
                             }
                             Image { source: Qt.resolvedUrl("../icons/16/chevron.svg"); sourceSize: Qt.size(16, 16); rotation: cc.scanState === "done" ? 90 : 0 }
                         }
@@ -204,7 +204,7 @@ PanelWindow {
                         Layout.leftMargin: Theme.space * 2; Layout.rightMargin: Theme.space * 2; Layout.bottomMargin: Theme.space
                         text: scanErr.text.trim() || qsTr("Search failed")
                         wrapMode: Text.Wrap
-                        font.family: Theme.fontUi; font.pixelSize: Theme.sizeSmall; color: Theme.textMuted
+                        font.family: Theme.fontUi; font.pixelSize: Theme.sizeSmall; color: Theme.text
                     }
                     Repeater {
                         model: cc.scanState === "done" ? cc.scanResult : []
@@ -214,7 +214,7 @@ PanelWindow {
                             Layout.leftMargin: Theme.space * 2; Layout.rightMargin: Theme.space * 2; Layout.bottomMargin: Theme.space
                             spacing: 0
                             Text { text: modelData[1] || modelData[0]; font.family: Theme.fontUi; font.pixelSize: Theme.sizeBody; color: Theme.text; elide: Text.ElideRight; Layout.fillWidth: true }
-                            Text { visible: !!modelData[1]; text: modelData[0]; font.family: Theme.fontMono; font.pixelSize: Theme.sizeSmall; color: Theme.textMuted }
+                            Text { visible: !!modelData[1]; text: modelData[0]; font.family: Theme.fontMono; font.pixelSize: Theme.sizeSmall; color: Theme.text }
                         }
                     }
                 }
@@ -260,7 +260,7 @@ PanelWindow {
                     if (secs > 0) return first + "\n" + qsTr("about %1 h left").arg(Math.max(1, Math.round(secs / 3600)));
                     return first;
                 }
-                font.family: Theme.fontUi; font.pixelSize: Theme.sizeSmall; color: Theme.textMuted
+                font.family: Theme.fontUi; font.pixelSize: Theme.sizeSmall; color: Theme.text
             }
         }
     }

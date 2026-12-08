@@ -86,7 +86,7 @@ PanelWindow {
                     Layout.rightMargin: Theme.space * 2
                     wrapMode: Text.Wrap
                     text: qsTr("Open a Windows program (.exe) and it shows up here.")
-                    color: Theme.textMuted; font.family: Theme.fontUi; font.pixelSize: Theme.sizeBody
+                    color: Theme.text; font.family: Theme.fontUi; font.pixelSize: Theme.sizeBody
                 }
 
                 Repeater {
@@ -111,7 +111,7 @@ PanelWindow {
                                 elide: Text.ElideRight
                                 color: Theme.text; font.family: Theme.fontUi; font.pixelSize: Theme.sizeBody
                             }
-                            Text { text: qsTr("Internet"); color: Theme.textMuted; font.family: Theme.fontUi; font.pixelSize: Theme.sizeSmall }
+                            Text { text: qsTr("Internet"); color: Theme.text; font.family: Theme.fontUi; font.pixelSize: Theme.sizeSmall }
                             Toggle {
                                 checked: modelData.network
                                 Accessible.name: qsTr("Internet for %1").arg(modelData.title)
@@ -127,7 +127,7 @@ PanelWindow {
                                     Layout.fillWidth: true
                                     text: modelData.replace(Quickshell.env("HOME"), "~")
                                     elide: Text.ElideMiddle
-                                    color: Theme.textMuted; font.family: Theme.fontUi; font.pixelSize: Theme.sizeSmall
+                                    color: Theme.text; font.family: Theme.fontUi; font.pixelSize: Theme.sizeSmall
                                 }
                                 IconButton {
                                     inRow: true
